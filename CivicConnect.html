@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicConnect – Better Cities. Faster Solutions.</title>
+  <meta name="description" content="CivicConnect is a smart municipal public complaint management platform connecting citizens with city departments for faster, transparent issue resolution." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --navy: #142B45;
+      --navy-deep: #0E2035;
+      --blue: #245B85;
+      --teal: #138A82;
+      --teal-bright: #19B5AA;
+      --teal-soft: #E6F6F5;
+      --bg-light: #F5F7F9;
+      --white: #FFFFFF;
+      --text: #263445;
+      --text-muted: #5F6F82;
+      --border: #DCE3EC;
+      --border-soft: #E9EEF4;
+
+      --green: #16A36A;
+      --green-soft: #E9F9F1;
+      --orange: #F39A28;
+      --orange-soft: #FEF4E6;
+      --red: #DC4545;
+      --red-soft: #FDECEC;
+      --blue-soft: #EAF2FA;
+
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-heading: 'Plus Jakarta Sans', 'Inter', sans-serif;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 6px 20px rgba(20, 43, 69, 0.06);
+      --shadow-float: 0 14px 36px rgba(20, 43, 69, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text);
+      background-color: var(--bg-light);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 { font-family: var(--font-heading); margin: 0; color: var(--navy); }
+    p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    img { display: block; max-width: 100%; }
+
+    .container {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    @media (min-width: 768px) { .container { padding: 0 28px; } }
+
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-teal { background: var(--teal); color: var(--white); }
+    .btn-teal:hover { background: #10766F; transform: translateY(-1px); }
+    .btn-navy { background: var(--navy); color: var(--white); }
+    .btn-navy:hover { background: var(--navy-deep); }
+    .btn-outline-white {
+      background: rgba(255,255,255,0.08);
+      color: var(--white);
+      border-color: rgba(255,255,255,0.55);
+    }
+    .btn-outline-white:hover { background: rgba(255,255,255,0.18); border-color: var(--white); }
+    .btn-outline-navy {
+      background: var(--white);
+      color: var(--navy);
+      border-color: var(--border);
+    }
+    .btn-outline-navy:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-danger { background: var(--red); color: var(--white); }
+    .btn-danger:hover { background: #C23636; }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+    .btn-rect { border-radius: var(--radius-sm); }
+
+    /* Inputs */
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 13px; font-weight: 600; color: var(--navy); }
+    .form-control {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(19, 138, 130, 0.14);
+    }
+    .form-error {
+      font-size: 12px;
+      color: var(--red);
+      font-weight: 500;
+      min-height: 16px;
+    }
+
+    /* ==========================================================================
+       2. DARK NAVY NAVIGATION BAR (EXACT REFERENCE STYLE)
+       ========================================================================== */
+    .navbar {
+      background: var(--navy);
+      color: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 2px 12px rgba(10, 24, 42, 0.16);
+    }
+    .navbar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 70px;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .brand__logo {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand__name {
+      font-family: var(--font-heading);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      line-height: 1.05;
+    }
+    .brand__tagline {
+      font-size: 11px;
+      color: #B7C7D8;
+      font-weight: 500;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .nav-menu {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #DCE6F2;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-link:hover { color: var(--white); background: rgba(255,255,255,0.1); }
+    .nav-link.is-active {
+      background: var(--teal);
+      color: var(--white);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(19, 138, 130, 0.35);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .lang-select {
+      background: rgba(255,255,255,0.09);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .lang-select option { color: var(--navy); background: var(--white); }
+
+    .hamburger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: transparent;
+      color: var(--white);
+      cursor: pointer;
+    }
+    @media (min-width: 1080px) {
+      .nav-menu { display: flex; }
+      .hamburger { display: none; }
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: var(--navy-deep);
+      padding: 12px 20px 18px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .mobile-drawer.is-open { display: flex; flex-direction: column; gap: 6px; }
+    .mobile-drawer .nav-link { justify-content: flex-start; border-radius: var(--radius-sm); width: 100%; }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--white);
+    }
+
+    /* ==========================================================================
+       3. HOMEPAGE HERO + FLOATING 4-CARD STATS STRIP
+       ========================================================================== */
+    .hero-wrap { position: relative; }
+    .hero {
+      position: relative;
+      min-height: 430px;
+      display: flex;
+      align-items: center;
+      padding: 58px 0 96px;
+      background:
+        linear-gradient(90deg, rgba(16, 36, 59, 0.92) 0%, rgba(18, 41, 66, 0.78) 46%, rgba(18, 41, 66, 0.25) 100%),
+        url('https://images.unsplash.com/photo-1783753444828-1b26a45a4169?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+      color: var(--white);
+    }
+    .hero__content { max-width: 590px; }
+    .hero h1 {
+      color: var(--white);
+      font-size: clamp(34px, 4.5vw, 52px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+    .hero h1 .teal-word { color: var(--teal-bright); }
+    .hero__desc {
+      margin-top: 16px;
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: #E2EBF5;
+      max-width: 500px;
+    }
+    .hero__buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    /* Overlapping Statistics Strip */
+    .stats-bar-wrap {
+      position: relative;
+      margin-top: -48px;
+      z-index: 10;
+      margin-bottom: 24px;
+    }
+    .stats-bar {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      border: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      overflow: hidden;
+    }
+    @media (min-width: 900px) {
+      .stats-bar { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+    }
+    @media (min-width: 900px) {
+      .stat-item { border-bottom: none; }
+      .stat-item:last-child { border-right: none; }
+    }
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+    .stat-icon--navy { background: var(--navy); }
+    .stat-icon--green { background: var(--green); }
+    .stat-icon--orange { background: var(--orange); }
+    .stat-icon--blue { background: #3B82F6; }
+    .stat-val {
+      font-family: var(--font-heading);
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ==========================================================================
+       4. HOMEPAGE MIDDLE & BOTTOM BENTO GRIDS (MATCHING REFERENCE IMAGE)
+       ========================================================================== */
+    .home-mid-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .card-padded { padding: 22px 24px; }
+
+    .section-title-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .section-title-bar::before {
+      content: "";
+      width: 4px;
+      height: 22px;
+      border-radius: 99px;
+      background: var(--teal);
+      display: inline-block;
+    }
+    .section-title-bar h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    /* How It Works 3 Steps */
+    .how-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (min-width: 640px) {
+      .how-steps { grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; }
+    }
+    .how-step {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+    }
+    .how-step__num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+    }
+    .how-step__icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      color: var(--navy);
+    }
+    .how-step__icon--green {
+      background: var(--green);
+      color: var(--white);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+    }
+    .how-step h3 { font-size: 14.5px; font-weight: 700; color: var(--navy); }
+    .how-step p { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+    .how-arrow {
+      display: none;
+      color: #6B7B8F;
+    }
+    @media (min-width: 640px) { .how-arrow { display: block; } }
+
+    /* Bottom Row: Departments + About Banner */
+    .home-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      margin-bottom: 44px;
+    }
+    @media (min-width: 980px) {
+      .home-bottom-grid { grid-template-columns: 1.18fr 0.82fr; align-items: stretch; }
+    }
+
+    .dept-grid-home {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 640px) { .dept-grid-home { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1120px) { .dept-grid-home { grid-template-columns: repeat(6, 1fr); } }
+
+    .dept-tile {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 10px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.16s ease;
+    }
+    .dept-tile:hover {
+      background: var(--white);
+      border-color: var(--teal);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+    }
+    .dept-tile__icon { color: var(--navy); }
+    .dept-tile span { font-size: 12.5px; font-weight: 600; color: var(--navy); line-height: 1.25; }
+
+    /* About Banner (Angled Navy + City Photo matching reference!) */
+    .about-banner {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--navy);
+      min-height: 200px;
+      display: grid;
+      grid-template-columns: 1fr;
+      box-shadow: var(--shadow-card);
+    }
+    @media (min-width: 560px) {
+      .about-banner { grid-template-columns: 1.25fr 0.95fr; }
+    }
+    .about-banner__left {
+      position: relative;
+      z-index: 2;
+      padding: 24px 26px;
+      background: var(--navy);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+    @media (min-width: 560px) {
+      .about-banner__left::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: -28px;
+        width: 56px;
+        height: 100%;
+        background: var(--navy);
+        transform: skewX(-14deg);
+        border-right: 5px solid var(--teal-bright);
+        z-index: -1;
+      }
+    }
+    .about-banner__left h2 { color: var(--white); font-size: 22px; }
+    .about-banner__left p { color: #D4E0ED; font-size: 13.5px; line-height: 1.55; }
+    .about-banner__img {
+      width: 100%;
+      height: 100%;
+      min-height: 170px;
+      object-fit: cover;
+    }
+
+    /* ==========================================================================
+       5. INNER VIEWS (REPORT, TRACK, EXPLORE, ABOUT)
+       ========================================================================== */
+    .page-view { padding: 34px 0 56px; }
+    .page-header {
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .page-header h1 { font-size: clamp(26px, 3vw, 34px); }
+    .page-header p { color: var(--text-muted); margin-top: 4px; }
+
+    .two-col-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (min-width: 920px) { .two-col-form { grid-template-columns: 1.45fr 0.55fr; } }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .photo-upload-box {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      background: var(--bg-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .photo-preview-wrap {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--white);
+    }
+    .photo-preview-wrap.is-visible { display: flex; }
+    .photo-preview-wrap img {
+      width: 84px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    /* Status & Priority Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-submitted { background: var(--blue-soft); color: var(--blue); }
+    .badge-acknowledged { background: #EEF2FF; color: #4338CA; }
+    .badge-assigned { background: var(--teal-soft); color: var(--teal); }
+    .badge-progress { background: var(--orange-soft); color: #B46307; }
+    .badge-resolved { background: var(--green-soft); color: var(--green); }
+
+    .prio-urgent { background: var(--red-soft); color: var(--red); }
+    .prio-high { background: var(--orange-soft); color: #B46307; }
+    .prio-medium { background: var(--blue-soft); color: var(--blue); }
+    .prio-low { background: var(--border-soft); color: var(--text-muted); }
+
+    /* Track Timeline (5 Stages) */
+    .timeline-5 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 22px 0;
+    }
+    @media (min-width: 720px) { .timeline-5 { grid-template-columns: repeat(5, 1fr); } }
+    .stage-node {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+      background: var(--bg-light);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+    .stage-node.is-done {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .stage-node.is-current {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal);
+      box-shadow: 0 4px 14px rgba(19, 138, 130, 0.16);
+    }
+    .stage-node__icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.85);
+    }
+    .stage-node__label { font-size: 13px; font-weight: 700; }
+
+    /* Explore Complaints Cards */
+    .filters-bar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    @media (min-width: 820px) {
+      .filters-bar { grid-template-columns: 1.5fr 1fr 1fr 1fr; }
+    }
+    .complaints-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 640px) { .complaints-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1020px) { .complaints-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .complaint-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.16s ease;
+    }
+    .complaint-card:hover { transform: translateY(-2px); }
+    .complaint-card__img { width: 100%; height: 185px; object-fit: cover; background: var(--border-soft); }
+    .complaint-card__body { padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .complaint-card__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .complaint-card__footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       6. SEPARATE ADMIN DASHBOARD WORKSPACE
+       ========================================================================== */
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: 100vh;
+      background: var(--bg-light);
+    }
+    @media (min-width: 960px) { .admin-shell { grid-template-columns: 260px 1fr; } }
+
+    .admin-sidebar {
+      background: var(--navy);
+      color: var(--white);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .admin-sidebar__brand {
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 10px;
+    }
+    .admin-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: #D2DFEC;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .admin-nav-btn:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+    .admin-nav-btn.is-active { background: var(--teal); color: var(--white); font-weight: 600; }
+
+    .admin-main { padding: 26px 24px 48px; overflow-x: hidden; }
+    .admin-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .admin-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (min-width: 900px) { .admin-kpis { grid-template-columns: repeat(4, 1fr); } }
+    .admin-kpi {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .admin-kpi__val { font-family: var(--font-heading); font-size: 28px; font-weight: 800; color: var(--navy); }
+    .admin-kpi__lbl { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .table-wrap {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      box-shadow: var(--shadow-card);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; text-align: left; }
+    th {
+      background: var(--bg-light);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* ==========================================================================
+       7. FOOTER, MODALS & TOAST
+       ========================================================================== */
+    .footer {
+      background: var(--navy-deep);
+      color: #C7D4E3;
+      padding: 48px 0 24px;
+      font-size: 13.5px;
+    }
+    .footer__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    @media (min-width: 768px) { .footer__grid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; } }
+    .footer h4 { color: var(--white); font-size: 14px; margin-bottom: 12px; }
+    .footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .footer a:hover, .footer button.link-btn:hover { color: var(--teal-bright); }
+    .link-btn { background: none; border: none; color: inherit; padding: 0; cursor: pointer; text-align: left; }
+    .socials { display: flex; gap: 10px; margin-top: 12px; }
+    .social-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+    }
+    .social-pill:hover { background: var(--teal); }
+    .footer__bottom {
+      padding-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #8FA3B8;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(14, 32, 53, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-box {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-float);
+    }
+    .modal-box--wide { max-width: 700px; }
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+    .tabs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-light);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tab-btn.is-active { background: var(--white); color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 300;
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--teal-bright);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-float);
+      display: none;
+    }
+    .toast.is-visible { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       PUBLIC SITE SHELL (HIDDEN WHEN ADMIN DASHBOARD IS OPEN)
+       ======================================================================== -->
+  <div id="publicShell">
+    <!-- Dark Navy Navigation Bar -->
+    <header class="navbar">
+      <div class="container navbar__inner">
+        <div class="brand" onclick="navigateTo('home')" role="button" tabindex="0" aria-label="CivicConnect Home">
+          <div class="brand__logo" aria-hidden="true">
+            <!-- City Building + Leaf Emblem -->
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+              <rect x="13" y="8" width="12" height="24" rx="1.5" fill="#FFFFFF" />
+              <rect x="23" y="14" width="11" height="18" rx="1.5" fill="#CFE2F3" />
+              <rect x="16" y="12" width="2.5" height="3" fill="#142B45" />
+              <rect x="20" y="12" width="2.5" height="3" fill="#142B45" />
+              <rect x="16" y="18" width="2.5" height="3" fill="#142B45" />
+              <rect x="20" y="18" width="2.5" height="3" fill="#142B45" />
+              <rect x="27" y="18" width="2.5" height="3" fill="#142B45" />
+              <path d="M6 26C13 26 20 30 23 39C14 39 7 34 6 26Z" fill="#19B5AA" />
+              <path d="M42 26C35 26 28 30 25 39C34 39 41 34 42 26Z" fill="#138A82" />
+            </svg>
+          </div>
+          <div>
+            <span class="brand__name">CivicConnect</span>
+            <span class="brand__tagline" data-i18n="tagline">Better Cities. Faster Solutions.</span>
+          </div>
+        </div>
+
+        <nav class="nav-menu" aria-label="Primary Navigation">
+          <button type="button" class="nav-link is-active" data-nav="home" onclick="navigateTo('home')">
+            <i data-lucide="home" width="15" height="15"></i>
+            <span data-i18n="navHome">Home</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="report" onclick="navigateTo('report')">
+            <i data-lucide="file-edit" width="15" height="15"></i>
+            <span data-i18n="navReport">Report an Issue</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="track" onclick="navigateTo('track')">
+            <i data-lucide="search" width="15" height="15"></i>
+            <span data-i18n="navTrack">Track Complaint</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="explore" onclick="navigateTo('explore')">
+            <i data-lucide="map-pin" width="15" height="15"></i>
+            <span data-i18n="navExplore">Explore Issues</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="about" onclick="navigateTo('about')">
+            <i data-lucide="info" width="15" height="15"></i>
+            <span data-i18n="navAbout">About Us</span>
+          </button>
+        </nav>
+
+        <div class="nav-right">
+          <button type="button" class="btn btn-teal btn-sm" onclick="openAdminGate()">
+            <i data-lucide="shield-check" width="15" height="15"></i>
+            <span data-i18n="btnAdminPage">Admin Page</span>
+          </button>
+
+          <select id="langSelector" class="lang-select" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="ta">தமிழ்</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+
+          <button type="button" class="hamburger" id="mobileMenuBtn" aria-label="Toggle Mobile Menu">
+            <i data-lucide="menu" width="18" height="18"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <div class="mobile-drawer" id="mobileDrawer">
+        <button type="button" class="nav-link is-active" data-nav="home" onclick="navigateTo('home'); toggleMobileMenu(false);">Home</button>
+        <button type="button" class="nav-link" data-nav="report" onclick="navigateTo('report'); toggleMobileMenu(false);">Report an Issue</button>
+        <button type="button" class="nav-link" data-nav="track" onclick="navigateTo('track'); toggleMobileMenu(false);">Track Complaint</button>
+        <button type="button" class="nav-link" data-nav="explore" onclick="navigateTo('explore'); toggleMobileMenu(false);">Explore Issues</button>
+        <button type="button" class="nav-link" data-nav="about" onclick="navigateTo('about'); toggleMobileMenu(false);">About Us</button>
+        <button type="button" class="nav-link" onclick="openAdminGate(); toggleMobileMenu(false);">Admin Page</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         VIEW 1: HOMEPAGE
+         ====================================================================== -->
+    <section id="view-home">
+      <div class="hero-wrap">
+        <div class="hero">
+          <div class="container">
+            <div class="hero__content">
+              <h1 data-i18n="heroHeading">Make Your<br />Neighbourhood <span class="teal-word">Better.</span></h1>
+              <p class="hero__desc" data-i18n="heroDesc">
+                Report civic problems in your community, track their progress, and help build cleaner, safer cities.
+              </p>
+              <div class="hero__buttons">
+                <button type="button" class="btn btn-teal" onclick="navigateTo('report')">
+                  <i data-lucide="megaphone" width="16" height="16"></i>
+                  <span data-i18n="navReport">Report an Issue</span> &rarr;
+                </button>
+                <button type="button" class="btn btn-outline-white" onclick="navigateTo('track')">
+                  <i data-lucide="search" width="16" height="16"></i>
+                  <span data-i18n="navTrack">Track Complaint</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating 4-Card Statistics Bar -->
+        <div class="container stats-bar-wrap">
+          <div class="stats-bar">
+            <div class="stat-item">
+              <div class="stat-icon stat-icon--navy"><i data-lucide="alert-triangle" width="22" height="22"></i></div>
+              <div>
+                <div class="stat-val" id="statTotal">12,580</div>
+                <div class="stat-label" data-i18n="statTotal">Total Complaints</div>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon stat-icon--green"><i data-lucide="check" width="22" height="22"></i></div>
+              <div>
+                <div class="stat-val" id="statResolved">10,240</div>
+                <div class="stat-label" data-i18n="statResolved">Resolved Complaints</div>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon stat-icon--orange"><i data-lucide="clock" width="22" height="22"></i></div>
+              <div>
+                <div class="stat-val" id="statActive">2,340</div>
+                <div class="stat-label" data-i18n="statActive">Active Complaints</div>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon stat-icon--blue"><i data-lucide="users" width="22" height="22"></i></div>
+              <div>
+                <div class="stat-val" id="statCitizens">85,720</div>
+                <div class="stat-label" data-i18n="statCitizens">Registered Citizens</div>
+              </div>
+            </div>
+          </div>
+          <div style="text-align: right; font-size: 11.5px; color: var(--text-muted); margin-top: 6px;">
+            * Demonstration baseline figures update dynamically as new complaints and citizens are registered.
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Section: How It Works -->
+      <div class="container home-mid-grid">
+        <!-- How It Works -->
+        <div class="card card-padded">
+          <div class="section-title-bar">
+            <h2 data-i18n="howTitle">How It Works</h2>
+          </div>
+          <div class="how-steps">
+            <div class="how-step">
+              <span class="how-step__num">1</span>
+              <div class="how-step__icon"><i data-lucide="camera" width="32" height="32"></i></div>
+              <h3>Report the Problem</h3>
+              <p>Share details with a photo</p>
+            </div>
+            <div class="how-arrow"><i data-lucide="arrow-right" width="20" height="20"></i></div>
+            <div class="how-step">
+              <span class="how-step__num">2</span>
+              <div class="how-step__icon"><i data-lucide="landmark" width="32" height="32"></i></div>
+              <h3>Authorities Take Action</h3>
+              <p>Your complaint is assigned to the right department</p>
+            </div>
+            <div class="how-arrow"><i data-lucide="arrow-right" width="20" height="20"></i></div>
+            <div class="how-step">
+              <span class="how-step__num">3</span>
+              <div class="how-step__icon how-step__icon--green"><i data-lucide="check" width="22" height="22"></i></div>
+              <h3>Track the Resolution</h3>
+              <p>Get updates until the issue is resolved</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 2-Column Section: Our Departments + About CivicConnect Banner -->
+      <div class="container home-bottom-grid">
+        <div class="card card-padded">
+          <div class="section-title-bar">
+            <h2>Our Departments</h2>
+          </div>
+          <div class="dept-grid-home">
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Road Damage')">
+              <span class="dept-tile__icon"><i data-lucide="route" width="28" height="28"></i></span>
+              <span>Roads &amp; Infrastructure</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Water Leakage')">
+              <span class="dept-tile__icon"><i data-lucide="droplet" width="28" height="28"></i></span>
+              <span>Water Supply</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Garbage Problem')">
+              <span class="dept-tile__icon"><i data-lucide="trash-2" width="28" height="28"></i></span>
+              <span>Sanitation</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Streetlight Failure')">
+              <span class="dept-tile__icon"><i data-lucide="zap" width="28" height="28"></i></span>
+              <span>Electrical Maintenance</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Drainage Blockage')">
+              <span class="dept-tile__icon"><i data-lucide="waves" width="28" height="28"></i></span>
+              <span>Drainage</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Damaged Footpath')">
+              <span class="dept-tile__icon"><i data-lucide="building-2" width="28" height="28"></i></span>
+              <span>Public Works</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="about-banner">
+          <div class="about-banner__left">
+            <h2>About CivicConnect</h2>
+            <p>A transparent, accountable and people-centric platform for a cleaner, safer and better city.</p>
+            <div>
+              <button type="button" class="btn btn-outline-white btn-sm" onclick="navigateTo('about')">
+                Learn More &rarr;
+              </button>
+            </div>
+          </div>
+          <img
+            src="https://images.unsplash.com/photo-1414694762283-acccc27bca85?auto=format&fit=crop&w=1200&q=80"
+            alt="Clean modern city skyline with green public park"
+            class="about-banner__img"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: REPORT AN ISSUE PAGE
+         ====================================================================== -->
+    <section id="view-report" class="page-view hidden">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <h1>Report an Issue</h1>
+            <p>Submit a civic problem directly to the responsible municipal department.</p>
+          </div>
+          <button type="button" class="btn btn-outline-navy btn-sm" onclick="navigateTo('track')">
+            <i data-lucide="search" width="14" height="14"></i> Track Existing ID
+          </button>
+        </div>
+
+        <div class="two-col-form">
+          <div class="card card-padded">
+            <form id="reportForm" novalidate style="display: flex; flex-direction: column; gap: 16px;">
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="rName">Citizen Name *</label>
+                  <input type="text" id="rName" class="form-control" placeholder="Full name" required />
+                  <span class="form-error" id="err-rName"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rEmail">Email Address *</label>
+                  <input type="email" id="rEmail" class="form-control" placeholder="name@example.com" required />
+                  <span class="form-error" id="err-rEmail"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rMobile">Mobile Number *</label>
+                  <input type="tel" id="rMobile" class="form-control" placeholder="10-digit mobile" required />
+                  <span class="form-error" id="err-rMobile"></span>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="rCategory">Complaint Category *</label>
+                  <select id="rCategory" class="form-control" required>
+                    <option value="">-- Select Category --</option>
+                    <option value="Road Damage">Road Damage</option>
+                    <option value="Garbage Problem">Garbage Problem</option>
+                    <option value="Drainage Blockage">Drainage Blockage</option>
+                    <option value="Water Leakage">Water Leakage</option>
+                    <option value="Streetlight Failure">Streetlight Failure</option>
+                    <option value="Damaged Footpath">Damaged Footpath</option>
+                    <option value="Water Supply">Water Supply</option>
+                    <option value="Sanitation">Sanitation</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span class="form-error" id="err-rCategory"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="rPriority">Priority Level *</label>
+                  <select id="rPriority" class="form-control" required>
+                    <option value="Medium">Medium (Standard)</option>
+                    <option value="Low">Low (Minor Maintenance)</option>
+                    <option value="High">High (Service Disruption)</option>
+                    <option value="Urgent">Urgent (Public Safety Hazard)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="rTitle">Complaint Title *</label>
+                <input type="text" id="rTitle" class="form-control" placeholder="e.g. Deep pothole causing traffic slowdown near Market Square" maxlength="100" required />
+                <span class="form-error" id="err-rTitle"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="rDesc">Complaint Description *</label>
+                <textarea id="rDesc" class="form-control" rows="3" placeholder="Provide clear details, size, or nearby landmarks so municipal crews can locate and fix the issue quickly." required></textarea>
+                <span class="form-error" id="err-rDesc"></span>
+              </div>
+
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="rCity">City *</label>
+                  <input type="text" id="rCity" class="form-control" value="Metro City" required />
+                  <span class="form-error" id="err-rCity"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rArea">Area / Ward *</label>
+                  <input type="text" id="rArea" class="form-control" placeholder="e.g. Anna Nagar / Zone 4" required />
+                  <span class="form-error" id="err-rArea"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rLocation">Street / Landmark *</label>
+                  <input type="text" id="rLocation" class="form-control" placeholder="Exact street or landmark" required />
+                  <span class="form-error" id="err-rLocation"></span>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--bg-light); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+                <button type="button" class="btn btn-outline-navy btn-sm btn-rect" id="gpsBtn">
+                  <i data-lucide="crosshair" width="14" height="14"></i> Get Current Location
+                </button>
+                <span id="gpsStatus" style="font-size: 12.5px; color: var(--text-muted);">Use device GPS to auto-pin coordinates or enter address manually above.</span>
+              </div>
+
+              <div>
+                <span class="form-label" style="display: block; margin-bottom: 6px;">Upload Photograph</span>
+                <div class="photo-upload-box">
+                  <div>
+                    <strong style="font-size: 13.5px; color: var(--navy);">Attach issue photograph (JPG/PNG)</strong>
+                    <div style="font-size: 12px; color: var(--text-muted);">Visual proof speeds up department verification.</div>
+                  </div>
+                  <label for="rPhoto" class="btn btn-outline-navy btn-sm btn-rect" style="cursor: pointer;">
+                    <i data-lucide="upload" width="14" height="14"></i> Choose Photo
+                  </label>
+                  <input type="file" id="rPhoto" accept="image/*" class="hidden" />
+                </div>
+                <div class="photo-preview-wrap" id="rPhotoPreviewWrap">
+                  <img id="rPhotoPreviewImg" alt="Uploaded complaint photograph preview" />
+                  <div style="flex: 1;">
+                    <strong id="rPhotoName" style="font-size: 13px;">photo.jpg</strong>
+                    <div style="font-size: 12px; color: var(--text-muted);">Ready to submit</div>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm btn-rect" id="rPhotoRemoveBtn">Remove Image</button>
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; padding-top: 6px;">
+                <button type="submit" class="btn btn-teal">
+                  <i data-lucide="send" width="15" height="15"></i> Submit Complaint
+                </button>
+              </div>
+            </form>
+
+            <!-- Submission Success Banner -->
+            <div id="reportSuccessBox" class="hidden" style="margin-top: 20px; padding: 20px; border-radius: var(--radius-md); background: var(--green-soft); border: 1px solid var(--green);">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                <div>
+                  <span style="font-size: 12px; font-weight: 700; color: var(--green); text-transform: uppercase;">Complaint Submitted Successfully</span>
+                  <h3 style="margin-top: 2px;">Complaint ID: <span id="submittedComplaintId">CC-2026-0000</span></h3>
+                  <p id="submittedComplaintNote" style="font-size: 13.5px; margin-top: 4px;"></p>
+                </div>
+                <button type="button" class="btn btn-navy btn-sm" id="goTrackSubmittedBtn">Track Complaint &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card card-padded" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="section-title-bar" style="margin-bottom: 4px;">
+              <h2>Submission Guidelines</h2>
+            </div>
+            <p style="font-size: 13.5px; color: var(--text-muted);">
+              Your report is stored securely and routed automatically to the relevant municipal department.
+            </p>
+            <div style="border-top: 1px solid var(--border-soft); padding-top: 12px; font-size: 13.5px; display: flex; flex-direction: column; gap: 10px;">
+              <div><strong>Privacy Guarantee:</strong> Your email and mobile number are never displayed on the public map or Explore Issues page.</div>
+              <div><strong>Unique Tracking ID:</strong> Save your generated ID (e.g., <code>CC-2026-1005</code>) to monitor status changes from Submitted to Resolved.</div>
+              <div><strong>Emergency Disclaimer:</strong> For active fires, violent crimes, or live downed power lines, dial 911 / 112 immediately.</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: TRACK COMPLAINT PAGE
+         ====================================================================== -->
+    <section id="view-track" class="page-view hidden">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <h1>Track Complaint</h1>
+            <p>Enter your unique Complaint ID to view real-time municipal status and department remarks.</p>
+          </div>
+        </div>
+
+        <div class="card card-padded" style="margin-bottom: 24px;">
+          <form id="trackSearchForm" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+            <input type="text" id="trackIdInput" class="form-control" style="max-width: 340px;" placeholder="Enter Complaint ID (e.g. CC-2026-1001)" />
+            <button type="submit" class="btn btn-teal btn-rect">
+              <i data-lucide="search" width="15" height="15"></i> Track Status
+            </button>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-muted);">
+              <span>Sample IDs:</span>
+              <button type="button" class="btn btn-outline-navy btn-sm" onclick="trackById('CC-2026-1001')">CC-2026-1001</button>
+              <button type="button" class="btn btn-outline-navy btn-sm" onclick="trackById('CC-2026-1002')">CC-2026-1002</button>
+              <button type="button" class="btn btn-outline-navy btn-sm" onclick="trackById('CC-2026-1003')">CC-2026-1003</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="trackResultCard" class="card card-padded">
+          <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border-soft);">
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                <strong id="tId" style="color: var(--teal); font-size: 14px;">CC-2026-1001</strong>
+                <span id="tStatusBadge" class="badge badge-progress">In Progress</span>
+                <span id="tPriorityBadge" class="badge prio-urgent">Urgent</span>
+              </div>
+              <h2 id="tTitle" style="font-size: 22px;">Complaint Title</h2>
+            </div>
+            <div style="text-align: right; font-size: 13px; color: var(--text-muted);">
+              <div>Submitted: <strong id="tDate" style="color: var(--navy);">--</strong></div>
+              <div>Assigned Dept: <strong id="tDept" style="color: var(--navy);">--</strong></div>
+            </div>
+          </div>
+
+          <!-- 5-Stage Visual Progress Timeline -->
+          <div class="timeline-5" id="tTimeline"></div>
+
+          <div class="two-col-form" style="margin-top: 10px;">
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="grid-2" style="background: var(--bg-light); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-soft);">
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">CATEGORY</div>
+                  <div id="tCat" style="font-weight: 600;">--</div>
+                </div>
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">PUBLIC LOCATION</div>
+                  <div id="tLoc" style="font-weight: 600;">--</div>
+                </div>
+              </div>
+              <div>
+                <div style="font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px;">DESCRIPTION</div>
+                <p id="tDesc" style="font-size: 14.5px;">--</p>
+              </div>
+              <div style="background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 12px 14px; border-radius: var(--radius-sm);">
+                <div style="font-size: 12px; font-weight: 700; color: var(--teal); text-transform: uppercase;">Admin &amp; Department Remarks</div>
+                <p id="tRemarks" style="font-size: 14px; color: var(--navy); margin-top: 4px;">--</p>
+              </div>
+            </div>
+            <div>
+              <img id="tPhoto" src="" alt="Complaint site photo" style="width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--border);" />
+            </div>
+          </div>
+        </div>
+
+        <div id="trackNotFound" class="card card-padded hidden" style="text-align: center; padding: 40px;">
+          <h3>Complaint ID Not Found</h3>
+          <p style="color: var(--text-muted); margin-top: 6px;">Please check the Complaint ID and try again, or browse all public issues.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: EXPLORE ISSUES (PUBLIC COMPLAINTS)
+         ====================================================================== -->
+    <section id="view-explore" class="page-view hidden">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <h1>Explore Public Issues</h1>
+            <p>Browse reported civic complaints across the city. Private citizen contact information is never shown.</p>
+          </div>
+          <button type="button" class="btn btn-teal btn-sm" onclick="navigateTo('report')">+ Report New Issue</button>
+        </div>
+
+        <div class="filters-bar">
+          <input type="search" id="eSearch" class="form-control" placeholder="Search title, ID, or area..." />
+          <select id="eCatFilter" class="form-control">
+            <option value="All">All Categories</option>
+            <option value="Road Damage">Road Damage</option>
+            <option value="Garbage Problem">Garbage Problem</option>
+            <option value="Drainage Blockage">Drainage Blockage</option>
+            <option value="Water Leakage">Water Leakage</option>
+            <option value="Streetlight Failure">Streetlight Failure</option>
+            <option value="Damaged Footpath">Damaged Footpath</option>
+            <option value="Water Supply">Water Supply</option>
+            <option value="Sanitation">Sanitation</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="eStatusFilter" class="form-control">
+            <option value="All">All Statuses</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Acknowledged">Acknowledged</option>
+            <option value="Assigned">Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          <select id="eLocationFilter" class="form-control">
+            <option value="All">All Locations</option>
+          </select>
+        </div>
+
+        <div class="complaints-grid" id="exploreGrid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 5: ABOUT US PAGE
+         ====================================================================== -->
+    <section id="view-about" class="page-view hidden">
+      <div class="container">
+        <div class="about-banner" style="margin-bottom: 26px;">
+          <div class="about-banner__left" style="padding: 36px 32px;">
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--teal-bright); letter-spacing: 0.06em;">Municipal Digital Service</span>
+            <h1 style="color: var(--white); font-size: 32px;">About CivicConnect</h1>
+            <p style="font-size: 15px;">A transparent, accountable and people-centric platform for a cleaner, safer and better city.</p>
+          </div>
+          <img
+            src="https://images.unsplash.com/photo-1414694762283-acccc27bca85?auto=format&fit=crop&w=1200&q=80"
+            alt="City skyline and urban green park"
+            class="about-banner__img"
+            style="min-height: 260px;"
+          />
+        </div>
+
+        <div class="grid-3">
+          <div class="card card-padded">
+            <h3 style="margin-bottom: 8px;">Direct Department Routing</h3>
+            <p style="font-size: 14px; color: var(--text-muted);">Every citizen submission is routed straight to Roads, Water Supply, Sanitation, Electrical, Drainage, or Public Works teams for faster action.</p>
+          </div>
+          <div class="card card-padded">
+            <h3 style="margin-bottom: 8px;">Citizen Privacy First</h3>
+            <p style="font-size: 14px; color: var(--text-muted);">Public maps and issue feeds display only approximate public landmarks and photos—never private phone numbers, emails, or home addresses.</p>
+          </div>
+          <div class="card card-padded">
+            <h3 style="margin-bottom: 8px;">Transparent 5-Stage Tracking</h3>
+            <p style="font-size: 14px; color: var(--text-muted);">Residents follow every stage from Submitted, Acknowledged, Assigned, and In Progress through verified Resolution with official remarks.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__grid">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+              <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                <rect x="13" y="8" width="12" height="24" rx="1.5" fill="#FFFFFF" />
+                <rect x="23" y="14" width="11" height="18" rx="1.5" fill="#CFE2F3" />
+                <path d="M6 26C13 26 20 30 23 39C14 39 7 34 6 26Z" fill="#19B5AA" />
+                <path d="M42 26C35 26 28 30 25 39C34 39 41 34 42 26Z" fill="#138A82" />
+              </svg>
+              <strong style="color: var(--white); font-size: 19px; font-family: var(--font-heading);">CivicConnect</strong>
+            </div>
+            <p style="font-size: 13.5px; color: #A6B8CC; max-width: 300px;">
+              Better Cities. Faster Solutions. Empowering citizens and municipal authorities to collaborate on cleaner, safer neighbourhoods.
+            </p>
+            <div class="socials">
+              <a href="#top" class="social-pill" aria-label="Twitter"><i data-lucide="twitter" width="15" height="15"></i></a>
+              <a href="#top" class="social-pill" aria-label="Facebook"><i data-lucide="facebook" width="15" height="15"></i></a>
+              <a href="#top" class="social-pill" aria-label="LinkedIn"><i data-lucide="linkedin" width="15" height="15"></i></a>
+            </div>
+          </div>
+
+          <div>
+            <h4>Quick Links</h4>
+            <ul>
+              <li><button type="button" class="link-btn" onclick="navigateTo('home')">Home</button></li>
+              <li><button type="button" class="link-btn" onclick="navigateTo('report')">Report an Issue</button></li>
+              <li><button type="button" class="link-btn" onclick="navigateTo('track')">Track Complaint</button></li>
+              <li><button type="button" class="link-btn" onclick="navigateTo('explore')">Explore Issues</button></li>
+              <li><button type="button" class="link-btn" onclick="openAdminGate()">Admin Page</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Our Departments</h4>
+            <ul>
+              <li><button type="button" class="link-btn" onclick="jumpToDepartment('Road Damage')">Roads &amp; Infrastructure</button></li>
+              <li><button type="button" class="link-btn" onclick="jumpToDepartment('Water Leakage')">Water Supply</button></li>
+              <li><button type="button" class="link-btn" onclick="jumpToDepartment('Garbage Problem')">Sanitation</button></li>
+              <li><button type="button" class="link-btn" onclick="jumpToDepartment('Streetlight Failure')">Electrical Maintenance</button></li>
+              <li><button type="button" class="link-btn" onclick="jumpToDepartment('Drainage Blockage')">Drainage &amp; Public Works</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Contact Information</h4>
+            <ul>
+              <li>Municipal Helpline: <strong style="color: var(--white);">311 / 1800-120-311</strong></li>
+              <li>Emergency Services: <strong style="color: var(--white);">911 / 112</strong></li>
+              <li>Email: support@civicconnect.gov.demo</li>
+              <li>City Operations Center, Civic Square</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer__bottom">
+          <span>&copy; 2026 CivicConnect. All Rights Reserved.</span>
+          <span>Frontend Demonstration &middot; Data persisted in browser localStorage</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       COMPLETELY SEPARATE ADMIN DASHBOARD WORKSPACE
+       ======================================================================== -->
+  <div id="adminShell" class="admin-shell hidden">
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar__brand">
+        <div style="font-family: var(--font-heading); font-size: 19px; font-weight: 800; color: var(--white);">CivicConnect</div>
+        <div style="font-size: 11.5px; color: #8BEAE2;">Municipal Admin Console</div>
+      </div>
+
+      <button type="button" class="admin-nav-btn is-active" data-admin-tab="overview" onclick="switchAdminTab('overview')">
+        <i data-lucide="layout-dashboard" width="16" height="16"></i> Dashboard Overview
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="all" onclick="switchAdminTab('all')">
+        <i data-lucide="list-checks" width="16" height="16"></i> All Complaints
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="pending" onclick="switchAdminTab('pending')">
+        <i data-lucide="clock" width="16" height="16"></i> Pending Complaints
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="progress" onclick="switchAdminTab('progress')">
+        <i data-lucide="wrench" width="16" height="16"></i> In Progress
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="resolved" onclick="switchAdminTab('resolved')">
+        <i data-lucide="check-circle-2" width="16" height="16"></i> Resolved Complaints
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="departments" onclick="switchAdminTab('departments')">
+        <i data-lucide="building-2" width="16" height="16"></i> Departments
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="reports" onclick="switchAdminTab('reports')">
+        <i data-lucide="bar-chart-3" width="16" height="16"></i> Reports
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="password" onclick="switchAdminTab('password')">
+        <i data-lucide="key-round" width="16" height="16"></i> Change Password
+      </button>
+
+      <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.12);">
+        <button type="button" class="admin-nav-btn" onclick="logoutAdmin()" style="color: #FCA5A5;">
+          <i data-lucide="log-out" width="16" height="16"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1 id="adminPageTitle" style="font-size: 24px;">Dashboard Overview</h1>
+          <p style="font-size: 13px; color: var(--text-muted);">Changes made here sync immediately with Citizen Tracking and Public Map.</p>
+        </div>
+        <button type="button" class="btn btn-outline-navy btn-sm btn-rect" onclick="logoutAdmin()">
+          &larr; Return to Public Portal
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="admin-kpis" id="adminKpisSection">
+        <div class="admin-kpi">
+          <div class="admin-kpi__val" id="akTotal">0</div>
+          <div class="admin-kpi__lbl">Total Complaints</div>
+        </div>
+        <div class="admin-kpi">
+          <div class="admin-kpi__val" id="akPending" style="color: var(--orange);">0</div>
+          <div class="admin-kpi__lbl">Pending Complaints</div>
+        </div>
+        <div class="admin-kpi">
+          <div class="admin-kpi__val" id="akProgress" style="color: var(--blue);">0</div>
+          <div class="admin-kpi__lbl">In Progress</div>
+        </div>
+        <div class="admin-kpi">
+          <div class="admin-kpi__val" id="akResolved" style="color: var(--green);">0</div>
+          <div class="admin-kpi__lbl">Resolved Complaints</div>
+        </div>
+      </div>
+
+      <!-- Complaints Table View (Shared by overview, all, pending, progress, resolved) -->
+      <div id="adminTableSection">
+        <div class="card card-padded" style="margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; flex: 1;">
+            <input type="search" id="aSearch" class="form-control" style="max-width: 260px;" placeholder="Search ID, citizen, or location..." />
+            <select id="aCatFilter" class="form-control" style="max-width: 200px;">
+              <option value="All">All Categories</option>
+              <option value="Road Damage">Road Damage</option>
+              <option value="Garbage Problem">Garbage Problem</option>
+              <option value="Drainage Blockage">Drainage Blockage</option>
+              <option value="Water Leakage">Water Leakage</option>
+              <option value="Streetlight Failure">Streetlight Failure</option>
+              <option value="Damaged Footpath">Damaged Footpath</option>
+              <option value="Water Supply">Water Supply</option>
+              <option value="Sanitation">Sanitation</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Complaint ID</th>
+                <th>Citizen &amp; Contact</th>
+                <th>Category &amp; Title</th>
+                <th>Location</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Departments View -->
+      <div id="adminDeptsSection" class="hidden">
+        <div class="grid-3" id="adminDeptsGrid"></div>
+      </div>
+
+      <!-- Reports View -->
+      <div id="adminReportsSection" class="hidden">
+        <div class="card card-padded" style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h3>Complaint Summary Report</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Live breakdown across municipal categories and resolution status.</p>
+          </div>
+          <button type="button" class="btn btn-teal btn-sm btn-rect" onclick="exportCsv()">
+            <i data-lucide="download" width="14" height="14"></i> Export CSV
+          </button>
+        </div>
+        <div class="card card-padded" id="adminReportBreakdown"></div>
+      </div>
+
+      <!-- Change Password View -->
+      <div id="adminPasswordSection" class="hidden">
+        <div class="card card-padded" style="max-width: 480px;">
+          <h3 style="margin-bottom: 6px;">Change Admin Password</h3>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Saved password persists in browser localStorage across refreshes.</p>
+          <form id="changePwdForm" novalidate style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="cpCurrent">Current Password</label>
+              <input type="password" id="cpCurrent" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cpNew">New Password (min 4 chars)</label>
+              <input type="password" id="cpNew" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cpConfirm">Confirm New Password</label>
+              <input type="password" id="cpConfirm" class="form-control" required />
+            </div>
+            <span class="form-error" id="cpError"></span>
+            <button type="submit" class="btn btn-teal btn-rect">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODALS: ADMIN PASSWORD GATE & ADMIN COMPLAINT FULL DETAILS
+       ======================================================================== -->
+  <div class="modal-backdrop" id="adminGateModal" role="dialog" aria-modal="true" aria-labelledby="adminGateHeading">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="width: 34px; height: 34px; border-radius: 8px; background: var(--navy); color: var(--white); display: grid; place-items: center;">
+            <i data-lucide="lock" width="17" height="17"></i>
+          </span>
+          <div>
+            <h3 id="adminGateHeading">Admin Page Access</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Authorized Municipal Password Required</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline-navy btn-sm" onclick="closeAdminGate()">Close</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--text-muted);">
+          Enter the administrator password to open the Admin Page and view all citizen complaint details.
+        </p>
+
+        <form id="adminLoginForm" novalidate style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label" for="adminPwdInput">Admin Password *</label>
+            <input type="password" id="adminPwdInput" class="form-control" placeholder="Enter admin password" autocomplete="off" required />
+          </div>
+          <span class="form-error" id="err-adminLogin"></span>
+          <button type="submit" class="btn btn-navy btn-rect">
+            <i data-lucide="shield-check" width="15" height="15"></i> Unlock Admin Page
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Complaint Manage Modal (All Details) -->
+  <div class="modal-backdrop" id="adminDetailModal" role="dialog" aria-modal="true">
+    <div class="modal-box modal-box--wide">
+      <div class="modal-head">
+        <div>
+          <strong id="adId" style="color: var(--teal); font-size: 13px;">CC-2026-0000</strong>
+          <h3 id="adTitle">Complaint Details</h3>
+        </div>
+        <button type="button" class="btn btn-outline-navy btn-sm" onclick="closeAdminDetailModal()">Close</button>
+      </div>
+      <div class="modal-body">
+        <img id="adPhoto" src="" alt="Uploaded complaint evidence" style="width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--border);" />
+        <div class="grid-2" style="background: var(--bg-light); padding: 14px; border-radius: var(--radius-sm); font-size: 13.5px; gap: 10px;">
+          <div><strong>Citizen Name:</strong> <span id="adCitizen"></span></div>
+          <div><strong>Email:</strong> <span id="adEmail"></span></div>
+          <div><strong>Mobile Number:</strong> <span id="adMobile"></span></div>
+          <div><strong>Submission Date:</strong> <span id="adDate"></span></div>
+          <div><strong>Category:</strong> <span id="adCat"></span></div>
+          <div><strong>Priority:</strong> <span id="adPriority"></span></div>
+          <div><strong>Full Location:</strong> <span id="adLoc"></span></div>
+          <div><strong>Coordinates:</strong> <span id="adCoords"></span></div>
+        </div>
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;">Full Complaint Description</div>
+          <p id="adDesc" style="font-size: 14px;"></p>
+        </div>
+
+        <form id="adminUpdateForm" style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px;">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="adAssignDept">Assign Department</label>
+              <select id="adAssignDept" class="form-control">
+                <option value="Roads & Infrastructure">Roads &amp; Infrastructure</option>
+                <option value="Water Supply">Water Supply</option>
+                <option value="Sanitation">Sanitation</option>
+                <option value="Electrical Maintenance">Electrical Maintenance</option>
+                <option value="Drainage">Drainage</option>
+                <option value="Public Works">Public Works</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adStatus">Update Status</label>
+              <select id="adStatus" class="form-control">
+                <option value="Submitted">Submitted</option>
+                <option value="Acknowledged">Acknowledged</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="adRemarks">Admin Remarks (Visible on Citizen Tracker)</label>
+            <textarea id="adRemarks" class="form-control" rows="2" placeholder="Enter dispatch note or resolution remarks..."></textarea>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="submit" class="btn btn-teal btn-rect">Save Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- External Libraries: Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <script>
+    /* ==========================================================================
+       CIVICCONNECT APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const KEYS = {
+      COMPLAINTS: 'civicconnect_complaints_v3',
+      ADMIN_PWD: 'civicconnect_admin_pwd_v4'
+    };
+
+    const CATEGORY_IMAGES = {
+      'Road Damage': 'https://images.unsplash.com/photo-1592494850005-0c7e7e8345a0?auto=format&fit=crop&w=1000&q=80',
+      'Garbage Problem': 'https://images.unsplash.com/photo-1652894039512-d3ace4a203b0?auto=format&fit=crop&w=1000&q=80',
+      'Drainage Blockage': 'https://images.unsplash.com/photo-1745265796934-c34e78554872?auto=format&fit=crop&w=1000&q=80',
+      'Water Leakage': 'https://images.unsplash.com/photo-1745265796934-c34e78554872?auto=format&fit=crop&w=1000&q=80',
+      'Streetlight Failure': 'https://images.unsplash.com/photo-1598181780484-9a58d58496fb?auto=format&fit=crop&w=1000&q=80',
+      'Damaged Footpath': 'https://images.unsplash.com/photo-1645273092888-2597a5e0a639?auto=format&fit=crop&w=1000&q=80',
+      'Water Supply': 'https://images.unsplash.com/photo-1533818616543-a5dc3945c5ca?auto=format&fit=crop&w=1000&q=80',
+      'Sanitation': 'https://images.unsplash.com/photo-1652894039512-d3ace4a203b0?auto=format&fit=crop&w=1000&q=80',
+      'Other': 'https://images.unsplash.com/photo-1414694762283-acccc27bca85?auto=format&fit=crop&w=1000&q=80'
+    };
+
+    const CATEGORY_TO_DEPT = {
+      'Road Damage': 'Roads & Infrastructure',
+      'Damaged Footpath': 'Public Works',
+      'Water Leakage': 'Water Supply',
+      'Water Supply': 'Water Supply',
+      'Garbage Problem': 'Sanitation',
+      'Sanitation': 'Sanitation',
+      'Streetlight Failure': 'Electrical Maintenance',
+      'Drainage Blockage': 'Drainage',
+      'Other': 'Public Works'
+    };
+
+    const DEMO_COMPLAINTS = [
+      {
+        id: 'CC-2026-1001',
+        citizenName: 'Arjun Menon',
+        email: 'arjun.demo@example.com',
+        mobile: '9876543210',
+        category: 'Road Damage',
+        title: 'Asphalt surface crater near Central Bus Stand',
+        description: 'Deep pothole in the left lane causing traffic congestion and unsafe swerving for two-wheelers.',
+        city: 'Metro City',
+        area: 'City Center',
+        location: 'MG Road & Central Bus Junction',
+        lat: 13.0842,
+        lng: 80.2685,
+        priority: 'Urgent',
+        status: 'In Progress',
+        department: 'Roads & Infrastructure',
+        date: '2026-12-05',
+        remarks: 'Road milling and asphalt patching unit dispatched for night repair.',
+        photo: CATEGORY_IMAGES['Road Damage']
+      },
+      {
+        id: 'CC-2026-1002',
+        citizenName: 'Priya Sundaram',
+        email: 'priya.demo@example.com',
+        mobile: '9840011223',
+        category: 'Garbage Problem',
+        title: 'Overflowing community waste bin on Market Street',
+        description: 'Public compactor bin has not been cleared since morning and waste is spilling onto the footpath.',
+        city: 'Metro City',
+        area: 'East Market',
+        location: 'East Market Main Cross',
+        lat: 13.0910,
+        lng: 80.2815,
+        priority: 'Medium',
+        status: 'Assigned',
+        department: 'Sanitation',
+        date: '2026-12-05',
+        remarks: 'Assigned to Zone-2 evening sanitation clearance vehicle.',
+        photo: CATEGORY_IMAGES['Garbage Problem']
+      },
+      {
+        id: 'CC-2026-1003',
+        citizenName: 'Vikram Rao',
+        email: 'vikram.demo@example.com',
+        mobile: '9820033445',
+        category: 'Drainage Blockage',
+        title: 'Stormwater drain cleared after silt buildup',
+        description: 'Curb catch basin was blocked with leaves causing rainwater stagnation near pedestrian crosswalk.',
+        city: 'Metro City',
+        area: 'Harbor Ward',
+        location: 'Harbor Boulevard Gate 3',
+        lat: 13.0765,
+        lng: 80.2855,
+        priority: 'High',
+        status: 'Resolved',
+        department: 'Drainage',
+        date: '2026-12-03',
+        remarks: 'Hydro-jetting team cleared blockage and confirmed smooth water flow.',
+        photo: CATEGORY_IMAGES['Drainage Blockage']
+      },
+      {
+        id: 'CC-2026-1004',
+        citizenName: 'Meera Krishnan',
+        email: 'meera.demo@example.com',
+        mobile: '9811122334',
+        category: 'Streetlight Failure',
+        title: 'Three dark LED streetlights along School Avenue',
+        description: 'Streetlights remain off after 6:30 PM along the pedestrian walkway opposite Government High School.',
+        city: 'Metro City',
+        area: 'North Park',
+        location: 'School Avenue North Block',
+        lat: 13.0895,
+        lng: 80.2580,
+        priority: 'Urgent',
+        status: 'Acknowledged',
+        department: 'Electrical Maintenance',
+        date: '2026-12-06',
+        remarks: 'Electrical inspection supervisor logged relay fault for repair crew.',
+        photo: CATEGORY_IMAGES['Streetlight Failure']
+      },
+      {
+        id: 'CC-2026-1005',
+        citizenName: 'Karthik Raj',
+        email: 'karthik.demo@example.com',
+        mobile: '9899044556',
+        category: 'Water Leakage',
+        title: 'Main water supply valve leak at Junction 4',
+        description: 'Steady clean water seepage from underground street valve chamber onto roadway.',
+        city: 'Metro City',
+        area: 'Westgate',
+        location: 'Westgate 4th Cross Junction',
+        lat: 13.0730,
+        lng: 80.2590,
+        priority: 'High',
+        status: 'Submitted',
+        department: 'Water Supply',
+        date: '2026-12-06',
+        remarks: 'Awaiting Water Supply division acknowledgment.',
+        photo: CATEGORY_IMAGES['Water Leakage']
+      },
+      {
+        id: 'CC-2026-1006',
+        citizenName: 'Lakshmi Devi',
+        email: 'lakshmi.demo@example.com',
+        mobile: '9871122990',
+        category: 'Damaged Footpath',
+        title: 'Broken concrete footpath slabs repaired near Park Gate',
+        description: 'Loose pavement tiles posed tripping hazard for senior citizens visiting Morning Walk Park.',
+        city: 'Metro City',
+        area: 'Green Park',
+        location: 'Green Park East Entrance',
+        lat: 13.0812,
+        lng: 80.2755,
+        priority: 'Low',
+        status: 'Resolved',
+        department: 'Public Works',
+        date: '2026-12-01',
+        remarks: 'Pavement tiles re-laid and cured. Inspection passed.',
+        photo: CATEGORY_IMAGES['Damaged Footpath']
+      }
+    ];
+
+    /* Multilingual UI Dictionary */
+    const I18N = {
+      en: {
+        tagline: 'Better Cities. Faster Solutions.',
+        navHome: 'Home',
+        navReport: 'Report an Issue',
+        navTrack: 'Track Complaint',
+        navExplore: 'Explore Issues',
+        navAbout: 'About Us',
+        btnAdminPage: 'Admin Page',
+        heroHeading: 'Make Your<br />Neighbourhood <span class="teal-word">Better.</span>',
+        heroDesc: 'Report civic problems in your community, track their progress, and help build cleaner, safer cities.',
+        statTotal: 'Total Complaints',
+        statResolved: 'Resolved Complaints',
+        statActive: 'Active Complaints',
+        statCitizens: 'Registered Citizens',
+        howTitle: 'How It Works'
+      },
+      ta: {
+        tagline: 'சிறந்த நகரங்கள். விரைவான தீர்வுகள்.',
+        navHome: 'முகப்பு',
+        navReport: 'புகார் பதிவு',
+        navTrack: 'புகார் நிலை',
+        navExplore: 'பொதுப் புகார்கள்',
+        navAbout: 'எங்களைப் பற்றி',
+        btnAdminPage: 'நிர்வாகப் பக்கம்',
+        heroHeading: 'உங்கள் பகுதியை<br /><span class="teal-word">மேம்படுத்துங்கள்.</span>',
+        heroDesc: 'உங்கள் பகுதியில் உள்ள பொதுப் பிரச்சினைகளைப் புகாரளித்து, அவற்றின் தீர்வை உடனுக்குடன் கண்காணிக்கவும்.',
+        statTotal: 'மொத்த புகார்கள்',
+        statResolved: 'தீர்க்கப்பட்டவை',
+        statActive: 'செயலில் உள்ளவை',
+        statCitizens: 'பதிவு செய்த குடிமக்கள்',
+        howTitle: 'செயல்படும் விதம்'
+      },
+      hi: {
+        tagline: 'बेहतर शहर। तेज़ समाधान।',
+        navHome: 'होम',
+        navReport: 'शिकायत दर्ज करें',
+        navTrack: 'स्थिति जांचें',
+        navExplore: 'सार्वजनिक समस्याएं',
+        navAbout: 'हमारे बारे में',
+        btnAdminPage: 'एडमिन पेज',
+        heroHeading: 'अपने मोहल्ले को<br /><span class="teal-word">बेहतर</span> बनाएं।',
+        heroDesc: 'अपने क्षेत्र की नागरिक समस्याओं की रिपोर्ट करें, प्रगति ट्रैक करें और स्वच्छ, सुरक्षित शहर बनाएं।',
+        statTotal: 'कुल शिकायतें',
+        statResolved: 'हल की गई शिकायतें',
+        statActive: 'सक्रिय शिकायतें',
+        statCitizens: 'पंजीकृत नागरिक',
+        howTitle: 'यह कैसे काम करता है'
+      }
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    let complaints = loadJSON(KEYS.COMPLAINTS, DEMO_COMPLAINTS.slice());
+    if (!localStorage.getItem(KEYS.COMPLAINTS)) saveJSON(KEYS.COMPLAINTS, complaints);
+
+    if (!localStorage.getItem(KEYS.ADMIN_PWD)) localStorage.setItem(KEYS.ADMIN_PWD, 'mani');
+
+    let isAdminAuthenticated = false;
+    let currentReportPhoto = '';
+    let reportCoords = null;
+    let activeAdminTab = 'overview';
+    let editingAdminId = null;
+    let lastSubmittedId = null;
+
+    /* ==========================================================================
+       UTILITIES & NAVIGATION
+       ========================================================================== */
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('is-visible');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('is-visible'), 3400);
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function statusBadge(status) {
+      const map = {
+        'Submitted': 'badge-submitted',
+        'Acknowledged': 'badge-acknowledged',
+        'Assigned': 'badge-assigned',
+        'In Progress': 'badge-progress',
+        'Resolved': 'badge-resolved'
+      };
+      return `<span class="badge ${map[status] || 'badge-submitted'}">${esc(status)}</span>`;
+    }
+
+    function priorityBadge(priority) {
+      const map = {
+        'Urgent': 'prio-urgent',
+        'High': 'prio-high',
+        'Medium': 'prio-medium',
+        'Low': 'prio-low'
+      };
+      return `<span class="badge ${map[priority] || 'prio-medium'}">${esc(priority)}</span>`;
+    }
+
+    function navigateTo(viewName) {
+      const views = ['home', 'report', 'track', 'explore', 'about'];
+      views.forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.nav === viewName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (viewName === 'home') {
+        updateHomeStats();
+      } else if (viewName === 'explore') {
+        populateLocationFilter();
+        renderExploreGrid();
+      } else if (viewName === 'track') {
+        const currentVal = document.getElementById('trackIdInput').value.trim();
+        if (!currentVal && complaints.length) {
+          trackById(complaints[0].id);
+        }
+      }
+    }
+
+    function toggleMobileMenu(forceState) {
+      const drawer = document.getElementById('mobileDrawer');
+      if (typeof forceState === 'boolean') {
+        drawer.classList.toggle('is-open', forceState);
+      } else {
+        drawer.classList.toggle('is-open');
+      }
+    }
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => toggleMobileMenu());
+
+    function jumpToDepartment(categoryName) {
+      navigateTo('explore');
+      document.getElementById('eCatFilter').value = categoryName;
+      renderExploreGrid();
+    }
+
+    /* Language Selector */
+    document.getElementById('langSelector').addEventListener('change', (e) => {
+      const dict = I18N[e.target.value] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      showToast(`Language switched to ${e.target.options[e.target.selectedIndex].text}`);
+    });
+
+    /* ==========================================================================
+       DYNAMIC HOMEPAGE STATISTICS
+       ========================================================================== */
+    function updateHomeStats() {
+      const baselineTotal = 12580 - DEMO_COMPLAINTS.length;
+      const resolvedCount = complaints.filter((c) => c.status === 'Resolved').length;
+      const activeCount = complaints.filter((c) => c.status !== 'Resolved').length;
+
+      const totalDisplay = baselineTotal + complaints.length;
+      const resolvedDisplay = 10240 - 2 + resolvedCount;
+      const activeDisplay = 2340 - 4 + activeCount;
+      const citizensDisplay = 85720;
+
+      document.getElementById('statTotal').textContent = totalDisplay.toLocaleString();
+      document.getElementById('statResolved').textContent = resolvedDisplay.toLocaleString();
+      document.getElementById('statActive').textContent = activeDisplay.toLocaleString();
+      document.getElementById('statCitizens').textContent = citizensDisplay.toLocaleString();
+    }
+
+    /* ==========================================================================
+       ADMIN PAGE PASSWORD GATE (STRICTLY REQUIRES PASSWORD 'mani')
+       ========================================================================== */
+    function openAdminGate() {
+      document.getElementById('err-adminLogin').textContent = '';
+      document.getElementById('adminPwdInput').value = '';
+      document.getElementById('adminGateModal').classList.add('is-open');
+      setTimeout(() => document.getElementById('adminPwdInput').focus(), 60);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAdminGate() {
+      document.getElementById('adminGateModal').classList.remove('is-open');
+    }
+
+    /* ==========================================================================
+       REPORT AN ISSUE FORM + GPS + PHOTO UPLOAD
+       ========================================================================== */
+    document.getElementById('gpsBtn').addEventListener('click', () => {
+      const statusEl = document.getElementById('gpsStatus');
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'Geolocation is not supported in this browser. Please enter address manually.';
+        return;
+      }
+      statusEl.textContent = 'Requesting GPS coordinates...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          reportCoords = { lat: Number(lat), lng: Number(lng) };
+          document.getElementById('rLocation').value = `GPS Pin (${lat}, ${lng})`;
+          statusEl.textContent = `Location captured: ${lat}, ${lng}`;
+          showToast('GPS location captured!');
+        },
+        () => {
+          /* Safe approximate public city center fallback if permission denied */
+          reportCoords = { lat: 13.0827, lng: 80.2707 };
+          statusEl.textContent = 'GPS permission denied. Please type your street or landmark manually.';
+        }
+      );
+    });
+
+    document.getElementById('rPhoto').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        currentReportPhoto = ev.target.result;
+        document.getElementById('rPhotoPreviewImg').src = currentReportPhoto;
+        document.getElementById('rPhotoName').textContent = file.name;
+        document.getElementById('rPhotoPreviewWrap').classList.add('is-visible');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('rPhotoRemoveBtn').addEventListener('click', () => {
+      document.getElementById('rPhoto').value = '';
+      currentReportPhoto = '';
+      document.getElementById('rPhotoPreviewWrap').classList.remove('is-visible');
+    });
+
+    document.getElementById('reportForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fields = ['rName', 'rEmail', 'rMobile', 'rCategory', 'rTitle', 'rDesc', 'rCity', 'rArea', 'rLocation'];
+      fields.forEach((f) => { const err = document.getElementById(`err-${f}`); if (err) err.textContent = ''; });
+
+      const name = document.getElementById('rName').value.trim();
+      const email = document.getElementById('rEmail').value.trim();
+      const mobile = document.getElementById('rMobile').value.trim();
+      const category = document.getElementById('rCategory').value;
+      const priority = document.getElementById('rPriority').value;
+      const title = document.getElementById('rTitle').value.trim();
+      const desc = document.getElementById('rDesc').value.trim();
+      const city = document.getElementById('rCity').value.trim();
+      const area = document.getElementById('rArea').value.trim();
+      const location = document.getElementById('rLocation').value.trim();
+
+      let valid = true;
+      if (!name) { document.getElementById('err-rName').textContent = 'Name is required.'; valid = false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { document.getElementById('err-rEmail').textContent = 'Valid email required.'; valid = false; }
+      if (mobile.replace(/\D/g, '').length < 10) { document.getElementById('err-rMobile').textContent = '10-digit mobile required.'; valid = false; }
+      if (!category) { document.getElementById('err-rCategory').textContent = 'Select a category.'; valid = false; }
+      if (!title) { document.getElementById('err-rTitle').textContent = 'Enter a short title.'; valid = false; }
+      if (!desc) { document.getElementById('err-rDesc').textContent = 'Describe the issue.'; valid = false; }
+      if (!city) { document.getElementById('err-rCity').textContent = 'City required.'; valid = false; }
+      if (!area) { document.getElementById('err-rArea').textContent = 'Area required.'; valid = false; }
+      if (!location) { document.getElementById('err-rLocation').textContent = 'Location required.'; valid = false; }
+
+      if (!valid) {
+        showToast('Please fix the highlighted required fields.');
+        return;
+      }
+
+      const newId = `CC-2026-${Math.floor(1007 + Math.random() * 8900)}`;
+      const dept = CATEGORY_TO_DEPT[category] || 'Public Works';
+      const coords = reportCoords || {
+        lat: Number((13.074 + Math.random() * 0.022).toFixed(5)),
+        lng: Number((80.256 + Math.random() * 0.030).toFixed(5))
+      };
+
+      const newComplaint = {
+        id: newId,
+        citizenName: name,
+        email,
+        mobile,
+        category,
+        title,
+        description: desc,
+        city,
+        area,
+        location,
+        lat: coords.lat,
+        lng: coords.lng,
+        priority,
+        status: 'Submitted',
+        department: dept,
+        date: new Date().toISOString().slice(0, 10),
+        remarks: `Automatically logged and routed to ${dept} intake queue.`,
+        photo: currentReportPhoto || CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Other']
+      };
+
+      complaints.unshift(newComplaint);
+      saveJSON(KEYS.COMPLAINTS, complaints);
+      updateHomeStats();
+
+      lastSubmittedId = newId;
+      document.getElementById('submittedComplaintId').textContent = newId;
+      document.getElementById('submittedComplaintNote').textContent = `"${title}" has been assigned to ${dept}.`;
+      document.getElementById('reportSuccessBox').classList.remove('hidden');
+
+      e.target.reset();
+      document.getElementById('rCity').value = 'Metro City';
+      currentReportPhoto = '';
+      reportCoords = null;
+      document.getElementById('rPhotoPreviewWrap').classList.remove('is-visible');
+      showToast(`Complaint ${newId} submitted!`);
+    });
+
+    document.getElementById('goTrackSubmittedBtn').addEventListener('click', () => {
+      if (lastSubmittedId) trackById(lastSubmittedId);
+    });
+
+    /* ==========================================================================
+       TRACK COMPLAINT PAGE (5-STAGE TIMELINE)
+       ========================================================================== */
+    const STAGES = [
+      { key: 'Submitted', icon: 'file-plus' },
+      { key: 'Acknowledged', icon: 'eye' },
+      { key: 'Assigned', icon: 'user-check' },
+      { key: 'In Progress', icon: 'wrench' },
+      { key: 'Resolved', icon: 'check-circle-2' }
+    ];
+
+    function trackById(id) {
+      navigateTo('track');
+      document.getElementById('trackIdInput').value = id;
+      const item = complaints.find((c) => c.id.toUpperCase() === String(id).trim().toUpperCase());
+
+      const resCard = document.getElementById('trackResultCard');
+      const notFound = document.getElementById('trackNotFound');
+
+      if (!item) {
+        resCard.classList.add('hidden');
+        notFound.classList.remove('hidden');
+        return;
+      }
+
+      notFound.classList.add('hidden');
+      resCard.classList.remove('hidden');
+
+      document.getElementById('tId').textContent = item.id;
+      document.getElementById('tStatusBadge').outerHTML = `<span id="tStatusBadge">${statusBadge(item.status)}</span>`;
+      document.getElementById('tPriorityBadge').outerHTML = `<span id="tPriorityBadge">${priorityBadge(item.priority)}</span>`;
+      document.getElementById('tTitle').textContent = item.title;
+      document.getElementById('tDate').textContent = item.date;
+      document.getElementById('tDept').textContent = item.department;
+      document.getElementById('tCat').textContent = item.category;
+      document.getElementById('tLoc').textContent = `${item.location}, ${item.area}, ${item.city}`;
+      document.getElementById('tDesc').textContent = item.description;
+      document.getElementById('tRemarks').textContent = item.remarks || 'No remarks yet.';
+      document.getElementById('tPhoto').src = item.photo;
+
+      const stageIndex = STAGES.findIndex((s) => s.key === item.status);
+      document.getElementById('tTimeline').innerHTML = STAGES.map((st, idx) => {
+        const cls = idx < stageIndex ? 'is-done' : idx === stageIndex ? 'is-current' : '';
+        return `
+          <div class="stage-node ${cls}">
+            <div class="stage-node__icon"><i data-lucide="${st.icon}" width="17" height="17"></i></div>
+            <div class="stage-node__label">${st.key}</div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('trackSearchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('trackIdInput').value.trim();
+      if (!val) { showToast('Please enter a Complaint ID.'); return; }
+      trackById(val);
+    });
+
+    /* ==========================================================================
+       EXPLORE PUBLIC ISSUES (SEARCH + CATEGORY + STATUS + LOCATION FILTERS)
+       ========================================================================== */
+    function populateLocationFilter() {
+      const sel = document.getElementById('eLocationFilter');
+      const areas = Array.from(new Set(complaints.map((c) => c.area))).sort();
+      const current = sel.value;
+      sel.innerHTML = '<option value="All">All Locations</option>' + areas.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+      if (areas.includes(current)) sel.value = current;
+    }
+
+    function renderExploreGrid() {
+      const q = document.getElementById('eSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('eCatFilter').value;
+      const st = document.getElementById('eStatusFilter').value;
+      const loc = document.getElementById('eLocationFilter').value;
+
+      const filtered = complaints.filter((c) => {
+        const qOk = !q || c.id.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.location.toLowerCase().includes(q) || c.area.toLowerCase().includes(q);
+        const cOk = cat === 'All' || c.category === cat;
+        const sOk = st === 'All' || c.status === st;
+        const lOk = loc === 'All' || c.area === loc;
+        return qOk && cOk && sOk && lOk;
+      });
+
+      const grid = document.getElementById('exploreGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="card card-padded" style="grid-column: 1 / -1; text-align: center; color: var(--text-muted);">No matching public complaints found.</div>';
+        return;
+      }
+
+      /* Privacy rule: Never display citizen email or mobile on public cards */
+      grid.innerHTML = filtered.map((c) => `
+        <article class="complaint-card">
+          <img class="complaint-card__img" src="${esc(c.photo)}" alt="${esc(c.category)} photo" loading="lazy" />
+          <div class="complaint-card__body">
+            <div class="complaint-card__top">
+              <strong style="font-size: 12.5px; color: var(--teal);">${esc(c.id)}</strong>
+              ${statusBadge(c.status)}
+            </div>
+            <h3 style="font-size: 16px;">${esc(c.title)}</h3>
+            <div style="font-size: 13px; color: var(--text-muted);">
+              <strong>${esc(c.category)}</strong> &middot; ${esc(c.area)}, ${esc(c.city)}
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              ${priorityBadge(c.priority)}
+              <span style="font-size: 12px; color: var(--text-muted);">${esc(c.date)}</span>
+            </div>
+            <div class="complaint-card__footer">
+              <span>${esc(c.department)}</span>
+              <button type="button" class="btn btn-outline-navy btn-sm" onclick="trackById('${esc(c.id)}')">Track &rarr;</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    ['eSearch', 'eCatFilter', 'eStatusFilter', 'eLocationFilter'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderExploreGrid);
+      document.getElementById(id).addEventListener('change', renderExploreGrid);
+    });
+
+    /* ==========================================================================
+       COMPLETELY SEPARATE ADMIN DASHBOARD
+       ========================================================================== */
+    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('adminPwdInput').value;
+      const savedPwd = localStorage.getItem(KEYS.ADMIN_PWD) || 'mani';
+      if (entered !== savedPwd) {
+        isAdminAuthenticated = false;
+        document.getElementById('err-adminLogin').textContent = 'Access denied! Incorrect password. Admin access is blocked.';
+        document.getElementById('adminPwdInput').focus();
+        return;
+      }
+      isAdminAuthenticated = true;
+      e.target.reset();
+      closeAdminGate();
+      enterAdminDashboard();
+    });
+
+    function enterAdminDashboard() {
+      if (!isAdminAuthenticated) {
+        openAdminGate();
+        return;
+      }
+      document.getElementById('publicShell').classList.add('hidden');
+      document.getElementById('adminShell').classList.remove('hidden');
+      switchAdminTab('overview');
+      showToast('Signed in to Municipal Admin Page');
+    }
+
+    function logoutAdmin() {
+      isAdminAuthenticated = false;
+      document.getElementById('adminShell').classList.add('hidden');
+      document.getElementById('publicShell').classList.remove('hidden');
+      navigateTo('home');
+      showToast('Logged out of Admin Page');
+    }
+
+    function switchAdminTab(tab) {
+      activeAdminTab = tab;
+      document.querySelectorAll('[data-admin-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.adminTab === tab));
+
+      const titles = {
+        overview: 'Dashboard Overview',
+        all: 'All Complaints',
+        pending: 'Pending Complaints',
+        progress: 'In Progress Complaints',
+        resolved: 'Resolved Complaints',
+        departments: 'Municipal Departments',
+        reports: 'Analytics & Reports',
+        password: 'Change Admin Password'
+      };
+      document.getElementById('adminPageTitle').textContent = titles[tab] || 'Dashboard';
+
+      const tableSec = document.getElementById('adminTableSection');
+      const kpiSec = document.getElementById('adminKpisSection');
+      const deptSec = document.getElementById('adminDeptsSection');
+      const repSec = document.getElementById('adminReportsSection');
+      const pwdSec = document.getElementById('adminPasswordSection');
+
+      tableSec.classList.add('hidden');
+      kpiSec.classList.add('hidden');
+      deptSec.classList.add('hidden');
+      repSec.classList.add('hidden');
+      pwdSec.classList.add('hidden');
+
+      if (tab === 'departments') {
+        deptSec.classList.remove('hidden');
+        renderAdminDepartments();
+      } else if (tab === 'reports') {
+        repSec.classList.remove('hidden');
+        renderAdminReports();
+      } else if (tab === 'password') {
+        pwdSec.classList.remove('hidden');
+      } else {
+        if (tab === 'overview') kpiSec.classList.remove('hidden');
+        tableSec.classList.remove('hidden');
+        renderAdminTable();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateAdminKPIs() {
+      const pending = complaints.filter((c) => ['Submitted', 'Acknowledged', 'Assigned'].includes(c.status)).length;
+      const progress = complaints.filter((c) => c.status === 'In Progress').length;
+      const resolved = complaints.filter((c) => c.status === 'Resolved').length;
+      document.getElementById('akTotal').textContent = complaints.length;
+      document.getElementById('akPending').textContent = pending;
+      document.getElementById('akProgress').textContent = progress;
+      document.getElementById('akResolved').textContent = resolved;
+    }
+
+    function renderAdminTable() {
+      updateAdminKPIs();
+      const q = document.getElementById('aSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('aCatFilter').value;
+
+      const list = complaints.filter((c) => {
+        let tabOk = true;
+        if (activeAdminTab === 'pending') tabOk = ['Submitted', 'Acknowledged', 'Assigned'].includes(c.status);
+        else if (activeAdminTab === 'progress') tabOk = c.status === 'In Progress';
+        else if (activeAdminTab === 'resolved') tabOk = c.status === 'Resolved';
+
+        const qOk = !q || c.id.toLowerCase().includes(q) || c.citizenName.toLowerCase().includes(q) || c.location.toLowerCase().includes(q);
+        const cOk = cat === 'All' || c.category === cat;
+        return tabOk && qOk && cOk;
+      });
+
+      const tbody = document.getElementById('adminTableBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 28px; color: var(--text-muted);">No complaints match the current filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((c) => `
+        <tr>
+          <td><strong style="color: var(--teal);">${esc(c.id)}</strong></td>
+          <td>
+            <div style="font-weight: 600; color: var(--navy);">${esc(c.citizenName)}</div>
+            <div style="font-size: 12px; color: var(--text-muted);">${esc(c.mobile)} &middot; ${esc(c.email)}</div>
+          </td>
+          <td>
+            <div style="font-weight: 600;">${esc(c.category)}</div>
+            <div style="font-size: 12px; color: var(--text-muted); max-width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(c.title)}</div>
+          </td>
+          <td>${esc(c.location)}, ${esc(c.area)}, ${esc(c.city)}</td>
+          <td>${esc(c.department)}</td>
+          <td>${esc(c.date)}</td>
+          <td>${priorityBadge(c.priority)}</td>
+          <td>${statusBadge(c.status)}</td>
+          <td>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn btn-navy btn-sm btn-rect" onclick="openAdminDetail('${esc(c.id)}')">View Details</button>
+              <button type="button" class="btn btn-danger btn-sm btn-rect" onclick="deleteComplaint('${esc(c.id)}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('aSearch').addEventListener('input', renderAdminTable);
+    document.getElementById('aCatFilter').addEventListener('change', renderAdminTable);
+
+    function openAdminDetail(id) {
+      if (!isAdminAuthenticated) return;
+      const c = complaints.find((x) => x.id === id);
+      if (!c) return;
+      editingAdminId = id;
+      document.getElementById('adId').textContent = c.id;
+      document.getElementById('adTitle').textContent = c.title;
+      document.getElementById('adPhoto').src = c.photo;
+      document.getElementById('adCitizen').textContent = c.citizenName;
+      document.getElementById('adEmail').textContent = c.email;
+      document.getElementById('adMobile').textContent = c.mobile;
+      document.getElementById('adDate').textContent = c.date;
+      document.getElementById('adCat').textContent = c.category;
+      document.getElementById('adPriority').textContent = c.priority;
+      document.getElementById('adLoc').textContent = `${c.location}, ${c.area}, ${c.city}`;
+      document.getElementById('adCoords').textContent = c.lat && c.lng ? `${c.lat}, ${c.lng}` : 'Not provided';
+      document.getElementById('adDesc').textContent = c.description;
+      document.getElementById('adAssignDept').value = c.department;
+      document.getElementById('adStatus').value = c.status;
+      document.getElementById('adRemarks').value = c.remarks || '';
+      document.getElementById('adminDetailModal').classList.add('is-open');
+    }
+
+    function closeAdminDetailModal() {
+      document.getElementById('adminDetailModal').classList.remove('is-open');
+      editingAdminId = null;
+    }
+
+    document.getElementById('adminUpdateForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!editingAdminId) return;
+      const c = complaints.find((x) => x.id === editingAdminId);
+      if (!c) return;
+      c.department = document.getElementById('adAssignDept').value;
+      c.status = document.getElementById('adStatus').value;
+      c.remarks = document.getElementById('adRemarks').value.trim();
+
+      saveJSON(KEYS.COMPLAINTS, complaints);
+      renderAdminTable();
+      updateHomeStats();
+      closeAdminDetailModal();
+      showToast(`Updated ${c.id} to "${c.status}"`);
+    });
+
+    function deleteComplaint(id) {
+      complaints = complaints.filter((c) => c.id !== id);
+      saveJSON(KEYS.COMPLAINTS, complaints);
+      renderAdminTable();
+      updateHomeStats();
+      showToast(`Deleted complaint ${id}`);
+    }
+
+    function renderAdminDepartments() {
+      const depts = ['Roads & Infrastructure', 'Water Supply', 'Sanitation', 'Electrical Maintenance', 'Drainage', 'Public Works'];
+      document.getElementById('adminDeptsGrid').innerHTML = depts.map((d) => {
+        const total = complaints.filter((c) => c.department === d).length;
+        const resolved = complaints.filter((c) => c.department === d && c.status === 'Resolved').length;
+        return `
+          <div class="card card-padded">
+            <h3 style="margin-bottom: 6px;">${esc(d)}</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Assigned Complaints: <strong>${total}</strong></p>
+            <p style="font-size: 13px; color: var(--green); margin-top: 4px;">Resolved: <strong>${resolved}</strong></p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminReports() {
+      const cats = Array.from(new Set(complaints.map((c) => c.category)));
+      document.getElementById('adminReportBreakdown').innerHTML = cats.map((cat) => {
+        const count = complaints.filter((c) => c.category === cat).length;
+        const pct = complaints.length ? Math.round((count / complaints.length) * 100) : 0;
+        return `
+          <div style="margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; margin-bottom: 5px;">
+              <span>${esc(cat)}</span>
+              <span>${count} (${pct}%)</span>
+            </div>
+            <div style="height: 8px; background: var(--bg-light); border-radius: 99px; overflow: hidden;">
+              <div style="height: 100%; width: ${pct}%; background: var(--teal);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportCsv() {
+      const header = ['ID', 'Citizen', 'Category', 'Location', 'Date', 'Priority', 'Status', 'Department'];
+      const rows = complaints.map((c) => [c.id, c.citizenName, c.category, `${c.area} ${c.city}`, c.date, c.priority, c.status, c.department]);
+      const csv = [header, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'civicconnect_complaints_report.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV report');
+    }
+
+    /* Change Admin Password */
+    document.getElementById('changePwdForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cur = document.getElementById('cpCurrent').value;
+      const nw = document.getElementById('cpNew').value;
+      const cnf = document.getElementById('cpConfirm').value;
+      const errEl = document.getElementById('cpError');
+      const saved = localStorage.getItem(KEYS.ADMIN_PWD) || 'mani';
+
+      errEl.textContent = '';
+      if (cur !== saved) { errEl.textContent = 'Current password is incorrect.'; return; }
+      if (nw.length < 4) { errEl.textContent = 'New password must be at least 4 characters.'; return; }
+      if (nw !== cnf) { errEl.textContent = 'New password and confirmation do not match.'; return; }
+
+      localStorage.setItem(KEYS.ADMIN_PWD, nw);
+      e.target.reset();
+      showToast('Admin password updated and saved in localStorage.');
+    });
+
+    /* Close modals with Escape or backdrop click */
+    document.getElementById('adminGateModal').addEventListener('click', (e) => { if (e.target.id === 'adminGateModal') closeAdminGate(); });
+    document.getElementById('adminDetailModal').addEventListener('click', (e) => { if (e.target.id === 'adminDetailModal') closeAdminDetailModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAdminGate();
+        closeAdminDetailModal();
+      }
+    });
+
+    /* ==========================================================================
+       INITIALIZATION
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      updateHomeStats();
+    });
+  </script>
+</body>
+</html>
