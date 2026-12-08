@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicConnect – Better Cities. Faster Solutions.</title>
+  <meta name="description"
+    content="CivicConnect is a smart municipal public complaint management platform connecting citizens with city departments for faster, transparent issue resolution." />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/civicconnect-logo.svg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+
+<body>
+
+  <!-- ========================================================================
+       PUBLIC SITE SHELL (HIDDEN WHEN ADMIN DASHBOARD IS OPEN)
+       ======================================================================== -->
+  <div id="publicShell">
+    <!-- Dark Navy Navigation Bar -->
+    <header class="navbar">
+      <div class="container navbar__inner">
+        <div class="brand" onclick="navigateTo('home')" role="button" tabindex="0" aria-label="CivicConnect Home">
+          <div class="brand__logo" aria-hidden="true">
+            <img src="assets/icons/civicconnect-logo.svg" alt="" width="42" height="42" />
+          </div>
+          <div>
+            <span class="brand__name">CivicConnect</span>
+            <span class="brand__tagline" data-i18n="tagline">Better Cities. Faster Solutions.</span>
+          </div>
+        </div>
+
+        <nav class="nav-menu" aria-label="Primary Navigation">
+          <button type="button" class="nav-link is-active" data-nav="home" onclick="navigateTo('home')">
+            <i data-lucide="home" width="15" height="15"></i>
+            <span data-i18n="navHome">Home</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="report" onclick="navigateTo('report')">
+            <i data-lucide="file-edit" width="15" height="15"></i>
+            <span data-i18n="navReport">Report an Issue</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="track" onclick="navigateTo('track')">
+            <i data-lucide="search" width="15" height="15"></i>
+            <span data-i18n="navTrack">Track Complaint</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="explore" onclick="navigateTo('explore')">
+            <i data-lucide="map-pin" width="15" height="15"></i>
+            <span data-i18n="navExplore">Explore Issues</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="about" onclick="navigateTo('about')">
+            <i data-lucide="info" width="15" height="15"></i>
+            <span data-i18n="navAbout">About Us</span>
+          </button>
+        </nav>
+
+        <div class="nav-right">
+          <div id="authGuestActions" style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="btn btn-outline-white btn-sm" onclick="openAuthModal('login')">
+              <i data-lucide="user" width="14" height="14"></i>
+              <span data-i18n="btnSignIn">Sign In</span>
+            </button>
+            <button type="button" class="btn btn-teal btn-sm" onclick="openAuthModal('register')">
+              <span data-i18n="btnCreateAcc">Register</span>
+            </button>
+          </div>
+
+          <div id="authUserActions" class="hidden" style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="btn btn-outline-white btn-sm" onclick="openProfileModal()">
+              <i data-lucide="bell" width="14" height="14"></i>
+              <span id="navUserName">Account</span>
+              <span id="navNotifBadge"
+                style="background: var(--teal); color: #fff; border-radius: 999px; padding: 1px 6px; font-size: 11px;">0</span>
+            </button>
+            <button type="button" id="navAdminBtn" class="btn btn-teal btn-sm hidden" onclick="enterAdminDashboard()">
+              <i data-lucide="shield-check" width="14" height="14"></i> Admin
+            </button>
+            <button type="button" class="btn btn-outline-white btn-sm" onclick="logoutAccount()">Logout</button>
+          </div>
+
+          <select id="langSelector" class="lang-select" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="ta">தமிழ்</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+
+          <button type="button" class="hamburger" id="mobileMenuBtn" aria-label="Toggle Mobile Menu">
+            <i data-lucide="menu" width="18" height="18"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <div class="mobile-drawer" id="mobileDrawer">
+        <button type="button" class="nav-link is-active" data-nav="home"
+          onclick="navigateTo('home'); toggleMobileMenu(false);">Home</button>
+        <button type="button" class="nav-link" data-nav="report"
+          onclick="navigateTo('report'); toggleMobileMenu(false);">Report an Issue</button>
+        <button type="button" class="nav-link" data-nav="track"
+          onclick="navigateTo('track'); toggleMobileMenu(false);">Track Complaint</button>
+        <button type="button" class="nav-link" data-nav="explore"
+          onclick="navigateTo('explore'); toggleMobileMenu(false);">Explore Issues</button>
+        <button type="button" class="nav-link" data-nav="about"
+          onclick="navigateTo('about'); toggleMobileMenu(false);">About Us</button>
+        <button type="button" class="nav-link" onclick="openAuthModal('login'); toggleMobileMenu(false);">Sign In /
+          Admin</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         VIEW 1: HOMEPAGE
+         ====================================================================== -->
+    <section id="view-home">
+      <div class="hero-wrap">
+        <div class="hero" id="heroBannerEl">
+          <div class="container">
+            <div class="hero__content">
+              <h1 id="heroHeadingEl" data-i18n="heroHeading">Make Your<br />Neighbourhood <span
+                  class="teal-word">Better.</span></h1>
+              <p class="hero__desc" id="heroDescEl" data-i18n="heroDesc">
+                Report civic problems in your community, track their progress, and help build cleaner, safer cities.
+              </p>
+              <div class="hero__buttons" id="heroButtonsEl">
+                <button type="button" class="btn btn-teal" onclick="navigateTo('report')">
+                  <i data-lucide="megaphone" width="16" height="16"></i>
+                  <span data-i18n="navReport">Report an Issue</span> &rarr;
+                </button>
+                <button type="button" class="btn btn-outline-white" onclick="navigateTo('track')">
+                  <i data-lucide="search" width="16" height="16"></i>
+                  <span data-i18n="navTrack">Track Complaint</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating 4-Card Statistics Bar -->
+        <div class="container stats-bar-wrap">
+          <div class="stats-bar">
+            <div class="stat-item">
+              <div class="stat-icon stat-icon--navy"><i data-lucide="alert-triangle" width="22" height="22"></i></div>
+              <div>
+                <div class="stat-val" id="statTotal">0</div>
+                <div class="stat-label" data-i18n="statTotal">Total Complaints</div>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon stat-icon--green"><i data-lucide="check" width="22" height="22"></i></div>
+              <div>
+                <div class="stat-val" id="statResolved">0</div>
+                <div class="stat-label" data-i18n="statResolved">Resolved Complaints</div>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon stat-icon--orange"><i data-lucide="clock" width="22" height="22"></i></div>
+              <div>
+                <div class="stat-val" id="statActive">0</div>
+                <div class="stat-label" data-i18n="statActive">Active Complaints</div>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon stat-icon--blue"><i data-lucide="users" width="22" height="22"></i></div>
+              <div>
+                <div class="stat-val" id="statCitizens">0</div>
+                <div class="stat-label" data-i18n="statCitizens">Registered Citizens</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Section: How It Works -->
+      <div class="container home-mid-grid">
+        <div class="card card-padded">
+          <div class="section-title-bar">
+            <h2 data-i18n="howTitle">How It Works</h2>
+          </div>
+          <div class="how-steps">
+            <div class="how-step">
+              <span class="how-step__num">1</span>
+              <div class="how-step__icon"><i data-lucide="camera" width="32" height="32"></i></div>
+              <h3>Report the Problem</h3>
+              <p>Share details with a photo</p>
+            </div>
+            <div class="how-arrow"><i data-lucide="arrow-right" width="20" height="20"></i></div>
+            <div class="how-step">
+              <span class="how-step__num">2</span>
+              <div class="how-step__icon"><i data-lucide="landmark" width="32" height="32"></i></div>
+              <h3>Authorities Take Action</h3>
+              <p>Your complaint is assigned to the right department</p>
+            </div>
+            <div class="how-arrow"><i data-lucide="arrow-right" width="20" height="20"></i></div>
+            <div class="how-step">
+              <span class="how-step__num">3</span>
+              <div class="how-step__icon how-step__icon--green"><i data-lucide="check" width="22" height="22"></i>
+              </div>
+              <h3>Track the Resolution</h3>
+              <p>Get updates until the issue is resolved</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 2-Column Section: Our Departments + About CivicConnect Banner -->
+      <div class="container home-bottom-grid">
+        <div class="card card-padded">
+          <div class="section-title-bar">
+            <h2>Our Departments</h2>
+          </div>
+          <div class="dept-grid-home">
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Road Damage')">
+              <span class="dept-tile__icon"><i data-lucide="route" width="28" height="28"></i></span>
+              <span>Roads &amp; Infrastructure</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Water Leakage')">
+              <span class="dept-tile__icon"><i data-lucide="droplet" width="28" height="28"></i></span>
+              <span>Water Supply</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Garbage Overflow')">
+              <span class="dept-tile__icon"><i data-lucide="trash-2" width="28" height="28"></i></span>
+              <span>Sanitation</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Streetlight Failure')">
+              <span class="dept-tile__icon"><i data-lucide="zap" width="28" height="28"></i></span>
+              <span>Electrical Maintenance</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Drainage Problems')">
+              <span class="dept-tile__icon"><i data-lucide="waves" width="28" height="28"></i></span>
+              <span>Drainage</span>
+            </button>
+            <button type="button" class="dept-tile" onclick="jumpToDepartment('Public Infrastructure Damage')">
+              <span class="dept-tile__icon"><i data-lucide="building-2" width="28" height="28"></i></span>
+              <span>Public Works</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="about-banner">
+          <div class="about-banner__left">
+            <h2>About CivicConnect</h2>
+            <p>A transparent, accountable and people-centric platform for a cleaner, safer and better city.</p>
+            <div>
+              <button type="button" class="btn btn-outline-white btn-sm" onclick="navigateTo('about')">
+                Learn More &rarr;
+              </button>
+            </div>
+          </div>
+          <img src="https://images.unsplash.com/photo-1414694762283-acccc27bca85?auto=format&fit=crop&w=1200&q=80"
+            alt="Clean modern city skyline with green public park" class="about-banner__img" loading="lazy" />
+        </div>
+      </div>
+
+      <!-- Dynamic Sections Added via JARVIS Website Control -->
+      <div class="container" id="extraSectionsContainer"
+        style="display: flex; flex-direction: column; gap: 20px; margin-bottom: 44px;"></div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: REPORT AN ISSUE PAGE
+         ====================================================================== -->
+    <section id="view-report" class="page-view hidden">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <h1>Report an Issue</h1>
+            <p>Submit a civic problem directly to the responsible municipal department.</p>
+          </div>
+          <button type="button" class="btn btn-outline-navy btn-sm" onclick="navigateTo('track')">
+            <i data-lucide="search" width="14" height="14"></i> Track Existing ID
+          </button>
+        </div>
+
+        <div class="two-col-form">
+          <div class="card card-padded">
+            <form id="reportForm" novalidate style="display: flex; flex-direction: column; gap: 16px;">
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="rName">Citizen Name *</label>
+                  <input type="text" id="rName" class="form-control" placeholder="Full name" required />
+                  <span class="form-error" id="err-rName"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rEmail">Email Address *</label>
+                  <input type="email" id="rEmail" class="form-control" placeholder="name@example.com" required />
+                  <span class="form-error" id="err-rEmail"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rMobile">Mobile Number *</label>
+                  <input type="tel" id="rMobile" class="form-control" placeholder="10-digit mobile" required />
+                  <span class="form-error" id="err-rMobile"></span>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="rCategory">Complaint Category *</label>
+                  <select id="rCategory" class="form-control" required>
+                    <option value="">-- Select Category --</option>
+                    <option value="Road Damage">Road Damage</option>
+                    <option value="Drainage Problems">Drainage Problems</option>
+                    <option value="Garbage Overflow">Garbage Overflow</option>
+                    <option value="Streetlight Failure">Streetlight Failure</option>
+                    <option value="Water Leakage">Water Leakage</option>
+                    <option value="Public Infrastructure Damage">Public Infrastructure Damage</option>
+                    <option value="Other Civic Issues">Other Civic Issues</option>
+                  </select>
+                  <span class="form-error" id="err-rCategory"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="rPriority">Priority Level *</label>
+                  <select id="rPriority" class="form-control" required>
+                    <option value="Medium">Medium (Standard)</option>
+                    <option value="Low">Low (Minor Maintenance)</option>
+                    <option value="High">High (Service Disruption)</option>
+                    <option value="Critical">Critical (Public Safety Hazard)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="rTitle">Complaint Title *</label>
+                <input type="text" id="rTitle" class="form-control"
+                  placeholder="e.g. Deep pothole causing traffic slowdown near Market Square" maxlength="100"
+                  required />
+                <span class="form-error" id="err-rTitle"></span>
+              </div>
+
+              <div class="form-group">
+                <div
+                  style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                  <label class="form-label" for="rDesc">Complaint Description *</label>
+                  <button type="button" class="btn btn-outline-navy btn-sm btn-rect" id="aiAssistBtn">
+                    <i data-lucide="sparkles" width="14" height="14"></i> AI Assist: Classify &amp; Polish
+                  </button>
+                </div>
+                <textarea id="rDesc" class="form-control" rows="3"
+                  placeholder="Provide clear details, size, or nearby landmarks so municipal crews can locate and fix the issue quickly."
+                  required></textarea>
+                <span class="form-error" id="err-rDesc"></span>
+                <div id="aiAssistResult" class="ai-assist-box hidden" style="margin-top: 6px;"></div>
+              </div>
+
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="rCity">City *</label>
+                  <input type="text" id="rCity" class="form-control" value="Metro City" required />
+                  <span class="form-error" id="err-rCity"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rArea">Area / Ward *</label>
+                  <input type="text" id="rArea" class="form-control" placeholder="e.g. Anna Nagar / Zone 4" required />
+                  <span class="form-error" id="err-rArea"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rLocation">Street / Landmark *</label>
+                  <input type="text" id="rLocation" class="form-control" placeholder="Exact street or landmark"
+                    required />
+                  <span class="form-error" id="err-rLocation"></span>
+                </div>
+              </div>
+
+              <div
+                style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--bg-light); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+                <button type="button" class="btn btn-outline-navy btn-sm btn-rect" id="gpsBtn">
+                  <i data-lucide="crosshair" width="14" height="14"></i> Get Current Location
+                </button>
+                <span id="gpsStatus" style="font-size: 12.5px; color: var(--text-muted);">Use device GPS to auto-pin
+                  coordinates or enter address manually above.</span>
+              </div>
+
+              <div>
+                <span class="form-label" style="display: block; margin-bottom: 6px;">Upload Photograph</span>
+                <div class="photo-upload-box">
+                  <div>
+                    <strong style="font-size: 13.5px; color: var(--navy);">Attach issue photograph (JPG/PNG)</strong>
+                    <div style="font-size: 12px; color: var(--text-muted);">Visual proof speeds up department
+                      verification.</div>
+                  </div>
+                  <label for="rPhoto" class="btn btn-outline-navy btn-sm btn-rect" style="cursor: pointer;">
+                    <i data-lucide="upload" width="14" height="14"></i> Choose Photo
+                  </label>
+                  <input type="file" id="rPhoto" accept="image/*" class="hidden" />
+                </div>
+                <div class="photo-preview-wrap" id="rPhotoPreviewWrap">
+                  <img id="rPhotoPreviewImg" alt="Uploaded complaint photograph preview" />
+                  <div style="flex: 1;">
+                    <strong id="rPhotoName" style="font-size: 13px;">photo.jpg</strong>
+                    <div style="font-size: 12px; color: var(--text-muted);">Ready to submit</div>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm btn-rect" id="rPhotoRemoveBtn">Remove
+                    Image</button>
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; padding-top: 6px;">
+                <button type="submit" class="btn btn-teal">
+                  <i data-lucide="send" width="15" height="15"></i> Submit Complaint
+                </button>
+              </div>
+            </form>
+
+            <!-- Submission Success Banner -->
+            <div id="reportSuccessBox" class="hidden"
+              style="margin-top: 20px; padding: 20px; border-radius: var(--radius-md); background: var(--green-soft); border: 1px solid var(--green);">
+              <div
+                style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                <div>
+                  <span
+                    style="font-size: 12px; font-weight: 700; color: var(--green); text-transform: uppercase;">Complaint
+                    Submitted Successfully</span>
+                  <h3 style="margin-top: 2px;">Complaint ID: <span id="submittedComplaintId">CC-2026-0000</span></h3>
+                  <p id="submittedComplaintNote" style="font-size: 13.5px; margin-top: 4px;"></p>
+                </div>
+                <button type="button" class="btn btn-navy btn-sm" id="goTrackSubmittedBtn">Track Complaint
+                  &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card card-padded" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="section-title-bar" style="margin-bottom: 4px;">
+              <h2>Submission Guidelines</h2>
+            </div>
+            <p style="font-size: 13.5px; color: var(--text-muted);">
+              Your report is stored securely and routed automatically to the relevant municipal department.
+            </p>
+            <div
+              style="border-top: 1px solid var(--border-soft); padding-top: 12px; font-size: 13.5px; display: flex; flex-direction: column; gap: 10px;">
+              <div><strong>Privacy Guarantee:</strong> Your email and mobile number are never displayed on the public
+                Explore Issues page.</div>
+              <div><strong>Unique Tracking ID:</strong> Save your generated ID (e.g., <code>CC-2026-1005</code>) to
+                monitor status changes from Submitted to Resolved.</div>
+              <div><strong>Emergency Disclaimer:</strong> For active fires, violent crimes, or live downed power lines,
+                dial 911 / 112 immediately.</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: TRACK COMPLAINT PAGE
+         ====================================================================== -->
+    <section id="view-track" class="page-view hidden">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <h1>Track Complaint</h1>
+            <p>Enter your unique Complaint ID to view real-time municipal status and department remarks.</p>
+          </div>
+        </div>
+
+        <div class="card card-padded" style="margin-bottom: 24px;">
+          <form id="trackSearchForm" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+            <input type="text" id="trackIdInput" class="form-control" style="max-width: 340px;"
+              placeholder="Enter Complaint ID (e.g. CC-2026-1001)" />
+            <button type="submit" class="btn btn-teal btn-rect">
+              <i data-lucide="search" width="15" height="15"></i> Track Status
+            </button>
+            <div
+              style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-muted);">
+              <span>Sample IDs:</span>
+              <button type="button" class="btn btn-outline-navy btn-sm"
+                onclick="trackById('CC-2026-1001')">CC-2026-1001</button>
+              <button type="button" class="btn btn-outline-navy btn-sm"
+                onclick="trackById('CC-2026-1002')">CC-2026-1002</button>
+              <button type="button" class="btn btn-outline-navy btn-sm"
+                onclick="trackById('CC-2026-1003')">CC-2026-1003</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="trackResultCard" class="card card-padded">
+          <div
+            style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border-soft);">
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+                <strong id="tId" style="color: var(--teal); font-size: 14px;">CC-2026-1001</strong>
+                <span id="tStatusBadge" class="badge badge-progress">In Progress</span>
+                <span id="tPriorityBadge" class="badge prio-urgent">Critical</span>
+              </div>
+              <h2 id="tTitle" style="font-size: 22px;">Complaint Title</h2>
+            </div>
+            <div style="font-size: 13px; color: var(--text-muted);">
+              <div>Submitted: <strong id="tDate" style="color: var(--navy);">--</strong></div>
+              <div>Assigned Dept: <strong id="tDept" style="color: var(--navy);">--</strong></div>
+            </div>
+          </div>
+
+          <div class="timeline-5" id="tTimeline"></div>
+
+          <div class="two-col-form" style="margin-top: 10px;">
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="grid-2"
+                style="background: var(--bg-light); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-soft);">
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">CATEGORY</div>
+                  <div id="tCat" style="font-weight: 600;">--</div>
+                </div>
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">PUBLIC LOCATION</div>
+                  <div id="tLoc" style="font-weight: 600;">--</div>
+                </div>
+              </div>
+              <div>
+                <div style="font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px;">
+                  DESCRIPTION</div>
+                <p id="tDesc" style="font-size: 14.5px;">--</p>
+              </div>
+              <div
+                style="background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 12px 14px; border-radius: var(--radius-sm);">
+                <div style="font-size: 12px; font-weight: 700; color: var(--teal); text-transform: uppercase;">Admin
+                  &amp; Department Remarks</div>
+                <p id="tRemarks" style="font-size: 14px; color: var(--navy); margin-top: 4px;">--</p>
+              </div>
+            </div>
+            <div>
+              <img id="tPhoto" src="" alt="Complaint site photo" loading="lazy"
+                style="width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--border);" />
+            </div>
+          </div>
+        </div>
+
+        <div id="trackNotFound" class="card card-padded hidden" style="text-align: center; padding: 40px;">
+          <h3>Complaint ID Not Found</h3>
+          <p style="color: var(--text-muted); margin-top: 6px;">Please check the Complaint ID and try again, or browse
+            all public issues.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: EXPLORE ISSUES (PUBLIC COMPLAINTS)
+         ====================================================================== -->
+    <section id="view-explore" class="page-view hidden">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <h1>Explore Public Issues</h1>
+            <p>Browse reported civic complaints across the city. Private citizen contact information is never shown.</p>
+          </div>
+          <button type="button" class="btn btn-teal btn-sm" onclick="navigateTo('report')">+ Report New Issue</button>
+        </div>
+
+        <div class="filters-bar">
+          <input type="search" id="eSearch" class="form-control" placeholder="Search title, ID, or area..." />
+          <select id="eCatFilter" class="form-control">
+            <option value="All">All Categories</option>
+            <option value="Road Damage">Road Damage</option>
+            <option value="Drainage Problems">Drainage Problems</option>
+            <option value="Garbage Overflow">Garbage Overflow</option>
+            <option value="Streetlight Failure">Streetlight Failure</option>
+            <option value="Water Leakage">Water Leakage</option>
+            <option value="Public Infrastructure Damage">Public Infrastructure Damage</option>
+            <option value="Other Civic Issues">Other Civic Issues</option>
+          </select>
+          <select id="eStatusFilter" class="form-control">
+            <option value="All">All Statuses</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Assigned">Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+          <select id="eLocationFilter" class="form-control">
+            <option value="All">All Locations</option>
+          </select>
+        </div>
+
+        <div class="complaints-grid" id="exploreGrid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 5: ABOUT US PAGE
+         ====================================================================== -->
+    <section id="view-about" class="page-view hidden">
+      <div class="container">
+        <div class="about-banner" style="margin-bottom: 26px;">
+          <div class="about-banner__left" style="padding: 36px 32px;">
+            <span
+              style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--teal-bright); letter-spacing: 0.06em;">Municipal
+              Digital Service</span>
+            <h1 style="color: #FFFFFF; font-size: 32px;">About CivicConnect</h1>
+            <p style="font-size: 15px;">A transparent, accountable and people-centric platform for a cleaner, safer and
+              better city.</p>
+          </div>
+          <img src="https://images.unsplash.com/photo-1414694762283-acccc27bca85?auto=format&fit=crop&w=1200&q=80"
+            alt="City skyline and urban green park" class="about-banner__img" style="min-height: 260px;" loading="lazy" />
+        </div>
+
+        <div class="grid-3">
+          <div class="card card-padded">
+            <h3 style="margin-bottom: 8px;">Direct Department Routing</h3>
+            <p style="font-size: 14px; color: var(--text-muted);">Every citizen submission is routed straight to Roads,
+              Water Supply, Sanitation, Electrical, Drainage, or Public Works teams for faster action.</p>
+          </div>
+          <div class="card card-padded">
+            <h3 style="margin-bottom: 8px;">Citizen Privacy First</h3>
+            <p style="font-size: 14px; color: var(--text-muted);">Public feeds display only approximate public landmarks
+              and photos—never private phone numbers, emails, or home addresses.</p>
+          </div>
+          <div class="card card-padded">
+            <h3 style="margin-bottom: 8px;">Transparent 6-Stage Tracking</h3>
+            <p style="font-size: 14px; color: var(--text-muted);">Residents follow every stage from Submitted, Under
+              Review, Assigned, and In Progress through verified Resolution with official remarks.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__grid">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+              <img src="assets/icons/civicconnect-logo.svg" alt="CivicConnect" width="32" height="32" />
+              <strong style="color: #FFFFFF; font-size: 19px; font-family: var(--font-heading);">CivicConnect</strong>
+            </div>
+            <p id="footerTextEl" style="font-size: 13.5px; color: #A6B8CC; max-width: 300px;">
+              Better Cities. Faster Solutions. Empowering citizens and municipal authorities to collaborate on cleaner,
+              safer neighbourhoods.
+            </p>
+            <div class="socials">
+              <a href="#top" class="social-pill" aria-label="Twitter"><i data-lucide="twitter" width="15"
+                  height="15"></i></a>
+              <a href="#top" class="social-pill" aria-label="Facebook"><i data-lucide="facebook" width="15"
+                  height="15"></i></a>
+              <a href="#top" class="social-pill" aria-label="LinkedIn"><i data-lucide="linkedin" width="15"
+                  height="15"></i></a>
+            </div>
+          </div>
+
+          <div>
+            <h4>Quick Links</h4>
+            <ul>
+              <li><button type="button" class="link-btn" onclick="navigateTo('home')">Home</button></li>
+              <li><button type="button" class="link-btn" onclick="navigateTo('report')">Report an Issue</button></li>
+              <li><button type="button" class="link-btn" onclick="navigateTo('track')">Track Complaint</button></li>
+              <li><button type="button" class="link-btn" onclick="navigateTo('explore')">Explore Issues</button></li>
+              <li><button type="button" class="link-btn" onclick="openAuthModal('admin')">Admin Console</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Our Departments</h4>
+            <ul>
+              <li><button type="button" class="link-btn" onclick="jumpToDepartment('Road Damage')">Roads &amp;
+                  Infrastructure</button></li>
+              <li><button type="button" class="link-btn" onclick="jumpToDepartment('Water Leakage')">Water
+                  Supply</button></li>
+              <li><button type="button" class="link-btn"
+                  onclick="jumpToDepartment('Garbage Overflow')">Sanitation</button></li>
+              <li><button type="button" class="link-btn" onclick="jumpToDepartment('Streetlight Failure')">Electrical
+                  Maintenance</button></li>
+              <li><button type="button" class="link-btn" onclick="jumpToDepartment('Drainage Problems')">Drainage &amp;
+                  Public Works</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Contact Information</h4>
+            <ul>
+              <li>Municipal Helpline: <strong style="color: #FFFFFF;">311 / 1800-120-311</strong></li>
+              <li>Emergency Services: <strong style="color: #FFFFFF;">911 / 112</strong></li>
+              <li>Email: support@civicconnect.gov.demo</li>
+              <li>City Operations Center, Civic Square</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer__bottom">
+          <span id="footerCopyrightEl">&copy; 2026 CivicConnect. All Rights Reserved.</span>
+          <span>Powered by FastAPI, SQLAlchemy &amp; JARVIS AI</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       COMPLETELY SEPARATE ADMIN DASHBOARD WORKSPACE
+       ======================================================================== -->
+  <div id="adminShell" class="admin-shell hidden">
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="admin-sidebar__brand">
+        <div>
+          <div style="font-family: var(--font-heading); font-size: 19px; font-weight: 800; color: #FFFFFF;">CivicConnect
+          </div>
+          <div style="font-size: 11.5px; color: #8BEAE2;">Municipal Admin Console</div>
+        </div>
+        <button type="button" class="admin-mobile-toggle" onclick="toggleAdminSidebar(false)"
+          aria-label="Close Admin Menu" style="background: rgba(255,255,255,0.12); color: #FFF; border-color: transparent;">
+          <i data-lucide="x" width="18" height="18"></i>
+        </button>
+      </div>
+
+      <button type="button" class="admin-nav-btn is-active" data-admin-tab="overview"
+        onclick="switchAdminTab('overview')">
+        <i data-lucide="layout-dashboard" width="16" height="16"></i> Dashboard Overview
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="all" onclick="switchAdminTab('all')">
+        <i data-lucide="list-checks" width="16" height="16"></i> All Complaints
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="pending" onclick="switchAdminTab('pending')">
+        <i data-lucide="clock" width="16" height="16"></i> Pending Complaints
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="progress" onclick="switchAdminTab('progress')">
+        <i data-lucide="wrench" width="16" height="16"></i> In Progress
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="resolved" onclick="switchAdminTab('resolved')">
+        <i data-lucide="check-circle-2" width="16" height="16"></i> Resolved Complaints
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="users" onclick="switchAdminTab('users')">
+        <i data-lucide="users" width="16" height="16"></i> Registered Users
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="departments" onclick="switchAdminTab('departments')">
+        <i data-lucide="building-2" width="16" height="16"></i> Departments
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="reports" onclick="switchAdminTab('reports')">
+        <i data-lucide="bar-chart-3" width="16" height="16"></i> Analytics &amp; Reports
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="versions" onclick="switchAdminTab('versions')">
+        <i data-lucide="history" width="16" height="16"></i> Site Versions
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="audit" onclick="switchAdminTab('audit')">
+        <i data-lucide="shield-alert" width="16" height="16"></i> Audit Logs
+      </button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="password" onclick="switchAdminTab('password')">
+        <i data-lucide="key-round" width="16" height="16"></i> Change Password
+      </button>
+
+      <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.12);">
+        <button type="button" class="admin-nav-btn" onclick="logoutAdmin()" style="color: #FCA5A5;">
+          <i data-lucide="log-out" width="16" height="16"></i> Return to Site
+        </button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div class="admin-topbar__left">
+          <button type="button" class="admin-mobile-toggle" onclick="toggleAdminSidebar()"
+            aria-label="Open Admin Navigation">
+            <i data-lucide="menu" width="18" height="18"></i>
+          </button>
+          <div>
+            <h1 id="adminPageTitle" style="font-size: clamp(19px, 2.5vw, 24px);">Dashboard Overview</h1>
+            <p style="font-size: 13px; color: var(--text-muted);">Changes made here sync immediately with Citizen
+              Tracking and Public Issues.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline-navy btn-sm btn-rect" onclick="logoutAdmin()">
+          &larr; Return to Public Portal
+        </button>
+      </div>
+
+      <!-- KPI Cards + Analytics Charts (Overview) -->
+      <div id="adminOverviewSection">
+        <div class="admin-kpis" id="adminKpisSection">
+          <div class="admin-kpi">
+            <div class="admin-kpi__val" id="akTotal">0</div>
+            <div class="admin-kpi__lbl">Total Complaints</div>
+          </div>
+          <div class="admin-kpi">
+            <div class="admin-kpi__val" id="akPending" style="color: var(--orange);">0</div>
+            <div class="admin-kpi__lbl">Pending Complaints</div>
+          </div>
+          <div class="admin-kpi">
+            <div class="admin-kpi__val" id="akProgress" style="color: var(--blue);">0</div>
+            <div class="admin-kpi__lbl">In Progress</div>
+          </div>
+          <div class="admin-kpi">
+            <div class="admin-kpi__val" id="akResolved" style="color: var(--green);">0</div>
+            <div class="admin-kpi__lbl">Resolved Complaints</div>
+          </div>
+        </div>
+
+        <div class="charts-row" id="adminChartsRow">
+          <div class="card card-padded">
+            <h3 style="margin-bottom: 10px; font-size: 16px;">Monthly Complaint Volume</h3>
+            <canvas id="adminMonthChart" class="chart-canvas" width="520" height="220"></canvas>
+          </div>
+          <div class="card card-padded">
+            <h3 style="margin-bottom: 10px; font-size: 16px;">Complaints by Category</h3>
+            <canvas id="adminCatChart" class="chart-canvas" width="520" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complaints Table View -->
+      <div id="adminTableSection">
+        <div class="card card-padded"
+          style="margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; flex: 1; width: 100%;">
+            <input type="search" id="aSearch" class="form-control" style="max-width: 260px;"
+              placeholder="Search ID, citizen, or location..." />
+            <select id="aCatFilter" class="form-control" style="max-width: 220px;">
+              <option value="All">All Categories</option>
+              <option value="Road Damage">Road Damage</option>
+              <option value="Drainage Problems">Drainage Problems</option>
+              <option value="Garbage Overflow">Garbage Overflow</option>
+              <option value="Streetlight Failure">Streetlight Failure</option>
+              <option value="Water Leakage">Water Leakage</option>
+              <option value="Public Infrastructure Damage">Public Infrastructure Damage</option>
+              <option value="Other Civic Issues">Other Civic Issues</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Complaint ID</th>
+                <th>Citizen &amp; Contact</th>
+                <th>Category &amp; Title</th>
+                <th>Location</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Registered Users View -->
+      <div id="adminUsersSection" class="hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th>Role</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Departments View -->
+      <div id="adminDeptsSection" class="hidden">
+        <div class="grid-3" id="adminDeptsGrid"></div>
+      </div>
+
+      <!-- Reports View -->
+      <div id="adminReportsSection" class="hidden">
+        <div class="card card-padded"
+          style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h3>Complaint Summary Report</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Live breakdown across municipal categories and
+              resolution status.</p>
+          </div>
+          <button type="button" class="btn btn-teal btn-sm btn-rect" onclick="exportCsv()">
+            <i data-lucide="download" width="14" height="14"></i> Export CSV
+          </button>
+        </div>
+        <div class="card card-padded" id="adminReportBreakdown"></div>
+      </div>
+
+      <!-- Website Versions & Rollback View -->
+      <div id="adminVersionsSection" class="hidden">
+        <div class="card card-padded" style="margin-bottom: 16px;">
+          <h3>Website Configuration History</h3>
+          <p style="font-size: 13px; color: var(--text-muted);">Every JARVIS website modification creates an automatic
+            version backup.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Version</th>
+                <th>Change Summary</th>
+                <th>Changed By</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminVersionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Audit Logs View -->
+      <div id="adminAuditSection" class="hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>Details</th>
+                <th>IP</th>
+              </tr>
+            </thead>
+            <tbody id="adminAuditBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Change Password View -->
+      <div id="adminPasswordSection" class="hidden">
+        <div class="card card-padded" style="max-width: 480px;">
+          <h3 style="margin-bottom: 6px;">Change Account Password</h3>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Updates your salted password hash in
+            the backend database.</p>
+          <form id="changePwdForm" novalidate style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="cpCurrent">Current Password</label>
+              <input type="password" id="cpCurrent" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cpNew">New Password (min 6 chars)</label>
+              <input type="password" id="cpNew" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cpConfirm">Confirm New Password</label>
+              <input type="password" id="cpConfirm" class="form-control" required />
+            </div>
+            <span class="form-error" id="cpError"></span>
+            <button type="submit" class="btn btn-teal btn-rect">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODALS: UNIFIED AUTH (CITIZEN & ADMIN JWT) + PROFILE & NOTIFICATIONS
+       ======================================================================== -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalHeading">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="authModalHeading">CivicConnect Account</h3>
+          <span style="font-size: 12px; color: var(--text-muted);">Authenticated via FastAPI JWT</span>
+        </div>
+        <button type="button" class="btn btn-outline-navy btn-sm" onclick="closeAuthModal()">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs-row" style="grid-template-columns: repeat(3, 1fr);">
+          <button type="button" class="tab-btn is-active" id="tabLoginBtn" onclick="switchAuthTab('login')">Citizen
+            Login</button>
+          <button type="button" class="tab-btn" id="tabRegisterBtn"
+            onclick="switchAuthTab('register')">Register</button>
+          <button type="button" class="tab-btn" id="tabAdminBtn" onclick="switchAuthTab('admin')">Admin Login</button>
+        </div>
+
+        <form id="loginForm" novalidate style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label" for="loginIdentifier">Email or Mobile Number *</label>
+            <input type="text" id="loginIdentifier" class="form-control" placeholder="user@example.com or 9876543210"
+              required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password *</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" required />
+          </div>
+          <span class="form-error" id="err-login"></span>
+          <button type="submit" class="btn btn-navy btn-rect" id="loginSubmitBtn">Sign In</button>
+        </form>
+
+        <form id="registerForm" class="hidden" novalidate style="display: flex; flex-direction: column; gap: 11px;">
+          <div class="form-group">
+            <label class="form-label" for="regName">Full Name *</label>
+            <input type="text" id="regName" class="form-control" placeholder="Your full name" required />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="regEmail">Email Address *</label>
+              <input type="email" id="regEmail" class="form-control" placeholder="name@example.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regMobile">Mobile Number *</label>
+              <input type="tel" id="regMobile" class="form-control" placeholder="10-digit number" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPwd">Password (min 6 chars) *</label>
+            <input type="password" id="regPwd" class="form-control" placeholder="Create strong password" required />
+          </div>
+          <span class="form-error" id="err-register"></span>
+          <button type="submit" class="btn btn-teal btn-rect">Create Citizen Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Citizen Profile & Notifications Modal -->
+  <div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true">
+    <div class="modal-box modal-box--wide">
+      <div class="modal-head">
+        <h3>My Profile, Complaints &amp; Notifications</h3>
+        <button type="button" class="btn btn-outline-navy btn-sm" onclick="closeProfileModal()">Close</button>
+      </div>
+      <div class="modal-body">
+        <form id="profileForm" class="grid-3"
+          style="align-items: end; background: var(--bg-light); padding: 14px; border-radius: var(--radius-sm);">
+          <div class="form-group">
+            <label class="form-label" for="profName">Full Name</label>
+            <input type="text" id="profName" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profMobile">Mobile</label>
+            <input type="text" id="profMobile" class="form-control" required />
+          </div>
+          <button type="submit" class="btn btn-teal btn-sm btn-rect">Update Profile</button>
+        </form>
+        <div>
+          <h4 style="margin-bottom: 8px;">My Submitted Complaints</h4>
+          <div id="myComplaintsList"
+            style="display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;"></div>
+        </div>
+        <div>
+          <h4 style="margin-bottom: 8px;">Recent Notifications</h4>
+          <div id="myNotificationsList"
+            style="display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Complaint Manage Modal -->
+  <div class="modal-backdrop" id="adminDetailModal" role="dialog" aria-modal="true">
+    <div class="modal-box modal-box--wide">
+      <div class="modal-head">
+        <div>
+          <strong id="adId" style="color: var(--teal); font-size: 13px;">CC-2026-0000</strong>
+          <h3 id="adTitle">Complaint Details</h3>
+        </div>
+        <button type="button" class="btn btn-outline-navy btn-sm" onclick="closeAdminDetailModal()">Close</button>
+      </div>
+      <div class="modal-body">
+        <img id="adPhoto" src="" alt="Uploaded complaint evidence"
+          style="width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--border);" />
+        <div class="grid-2"
+          style="background: var(--bg-light); padding: 14px; border-radius: var(--radius-sm); font-size: 13.5px; gap: 10px;">
+          <div><strong>Citizen Name:</strong> <span id="adCitizen"></span></div>
+          <div><strong>Email:</strong> <span id="adEmail"></span></div>
+          <div><strong>Mobile Number:</strong> <span id="adMobile"></span></div>
+          <div><strong>Submission Date:</strong> <span id="adDate"></span></div>
+          <div><strong>Category:</strong> <span id="adCat"></span></div>
+          <div><strong>Priority:</strong> <span id="adPriority"></span></div>
+          <div><strong>Full Location:</strong> <span id="adLoc"></span></div>
+          <div><strong>Coordinates:</strong> <span id="adCoords"></span></div>
+        </div>
+        <div>
+          <div
+            style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;">
+            Full Complaint Description</div>
+          <p id="adDesc" style="font-size: 14px; white-space: pre-wrap;"></p>
+        </div>
+
+        <form id="adminUpdateForm"
+          style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px;">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="adAssignDept">Assign Department</label>
+              <select id="adAssignDept" class="form-control">
+                <option value="Roads & Infrastructure">Roads &amp; Infrastructure</option>
+                <option value="Water Supply">Water Supply</option>
+                <option value="Sanitation">Sanitation</option>
+                <option value="Electrical Maintenance">Electrical Maintenance</option>
+                <option value="Drainage">Drainage</option>
+                <option value="Public Works">Public Works</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adStatus">Update Status</label>
+              <select id="adStatus" class="form-control">
+                <option value="Submitted">Submitted</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="adRemarks">Admin Remarks (Visible on Citizen Tracker)</label>
+            <textarea id="adRemarks" class="form-control" rows="2"
+              placeholder="Enter dispatch note or resolution remarks..."></textarea>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="submit" class="btn btn-teal btn-rect">Save Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- JARVIS AI Assistant Floating Button & Panel -->
+  <button type="button" class="jarvis-launcher" id="jarvisLauncher" aria-label="Open JARVIS AI Assistant">
+    <span class="jarvis-dot"></span>
+    <i data-lucide="bot" width="18" height="18"></i>
+    <span>JARVIS AI</span>
+  </button>
+
+  <aside class="jarvis-panel" id="jarvisPanel" aria-label="JARVIS AI Assistant">
+    <div class="jarvis-head">
+      <div style="display: flex; align-items: center; gap: 9px;">
+        <i data-lucide="bot" width="18" height="18"></i>
+        <div>
+          <strong style="font-size: 14.5px; display: block; line-height: 1.1;">JARVIS</strong>
+          <span id="jarvisRoleLabel" style="font-size: 11px; color: #B8C7D9;">CivicConnect AI Assistant</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <button type="button" class="btn btn-outline-white btn-sm" style="padding: 4px 10px; font-size: 11.5px;"
+          onclick="clearJarvisHistory()">Clear</button>
+        <button type="button" class="btn btn-outline-white btn-sm" style="padding: 4px 10px; font-size: 11.5px;"
+          onclick="toggleJarvis(false)">Close</button>
+      </div>
+    </div>
+
+    <div class="jarvis-msgs" id="jarvisMessages"></div>
+    <div class="typing-dots hidden" id="jarvisTyping">JARVIS is thinking...</div>
+
+    <div class="jarvis-chips">
+      <button type="button" class="j-chip" onclick="sendJarvisQuick('Show me all pending complaints.')">Pending
+        issues</button>
+      <button type="button" class="j-chip"
+        onclick="sendJarvisQuick('How many complaints were resolved this month?')">Stats</button>
+      <button type="button" class="j-chip" onclick="sendJarvisQuick('Change the website theme to dark mode.')">Dark
+        mode</button>
+      <button type="button"
+        onclick="sendJarvisQuick('Add a new complaint category called Public Transport.')" class="j-chip">+
+        Category</button>
+    </div>
+
+    <form class="jarvis-input-row" id="jarvisForm">
+      <input type="text" id="jarvisInput" class="form-control" placeholder="Ask JARVIS in English, தமிழ் or हिन्दी..."
+        autocomplete="off" />
+      <button type="submit" class="btn btn-teal btn-sm btn-rect">Send</button>
+    </form>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- External Icon Library & Modular Frontend Scripts -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/complaints.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/jarvis.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

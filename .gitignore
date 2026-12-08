@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & Local Database
+.env
+backend/.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded Media (keep directory, ignore user uploads)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
