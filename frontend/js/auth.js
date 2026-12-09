@@ -7,19 +7,28 @@ function updateAuthUI() {
   const guest = document.getElementById('authGuestActions');
   const userBox = document.getElementById('authUserActions');
   const adminBtn = document.getElementById('navAdminBtn');
+  const mGuest = document.getElementById('mobileAuthGuest');
+  const mUser = document.getElementById('mobileAuthUser');
+  const mAdminBtn = document.getElementById('mobileAdminBtn');
   const jarvisRole = document.getElementById('jarvisRoleLabel');
 
   if (currentUser && authToken) {
     guest.classList.add('hidden');
     userBox.classList.remove('hidden');
+    if (mGuest) mGuest.classList.add('hidden');
+    if (mUser) mUser.classList.remove('hidden');
     document.getElementById('navUserName').textContent = currentUser.full_name.split(' ')[0];
     adminBtn.classList.toggle('hidden', currentUser.role !== 'admin');
+    if (mAdminBtn) mAdminBtn.classList.toggle('hidden', currentUser.role !== 'admin');
     jarvisRole.textContent = currentUser.role === 'admin' ? 'Admin Mode (Website Control Active)' : `Citizen: ${currentUser.full_name}`;
     refreshNotificationBadge();
   } else {
     guest.classList.remove('hidden');
     userBox.classList.add('hidden');
+    if (mGuest) mGuest.classList.remove('hidden');
+    if (mUser) mUser.classList.add('hidden');
     adminBtn.classList.add('hidden');
+    if (mAdminBtn) mAdminBtn.classList.add('hidden');
     jarvisRole.textContent = 'CivicConnect AI Assistant';
   }
   if (window.lucide) lucide.createIcons();
@@ -86,6 +95,8 @@ async function refreshNotificationBadge() {
     const list = await apiFetch('/api/notifications');
     const unread = list.filter((n) => !n.is_read).length;
     document.getElementById('navNotifBadge').textContent = String(unread);
+    const mBadge = document.getElementById('mobileNotifBadge');
+    if (mBadge) mBadge.textContent = String(unread);
   } catch (e) {}
 }
 

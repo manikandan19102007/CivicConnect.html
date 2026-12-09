@@ -910,6 +910,31 @@
       display: none;
     }
     .toast.is-visible { display: block; }
+
+    /* Mobile Safeguards (< 768px) */
+    html, body { overflow-x: clip; max-width: 100%; }
+    .container, main, section, .card, .modal-box, .admin-main { max-width: 100%; min-width: 0; }
+    .stats-bar > *, .home-mid-grid > *, .home-bottom-grid > *, .complaints-grid > *,
+    .filters-bar > *, .two-col-form > *, .grid-2 > *, .grid-3 > *, .footer__grid > * { min-width: 0; }
+    @media (max-width: 767px) {
+      .container { padding: 0 14px; }
+      .navbar__inner { min-height: 60px; gap: 8px; }
+      .brand { min-width: 0; flex: 1 1 auto; }
+      .brand__logo { width: 34px; height: 34px; }
+      .brand__name { font-size: 17px; }
+      .brand__tagline { display: none; }
+      .nav-right .btn-teal { display: none; }
+      .lang-select { padding: 6px 8px; font-size: 12px; max-width: 88px; }
+      .hero { padding: 36px 0 68px; min-height: 340px; }
+      .hero h1 { font-size: clamp(24px, 7vw, 34px); }
+      .hero__buttons { flex-direction: column; width: 100%; }
+      .hero__buttons .btn { width: 100%; }
+      .btn { white-space: normal; text-align: center; }
+      .stats-bar { grid-template-columns: 1fr; }
+      .stat-item { border-right: none; padding: 14px; }
+      .card-padded { padding: 16px 14px; }
+      .page-view { padding: 22px 0 64px; }
+    }
   </style>
 </head>
 <body>

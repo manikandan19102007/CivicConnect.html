@@ -65,7 +65,7 @@
         </nav>
 
         <div class="nav-right">
-          <div id="authGuestActions" style="display: flex; align-items: center; gap: 8px;">
+          <div id="authGuestActions" class="nav-auth-group">
             <button type="button" class="btn btn-outline-white btn-sm" onclick="openAuthModal('login')">
               <i data-lucide="user" width="14" height="14"></i>
               <span data-i18n="btnSignIn">Sign In</span>
@@ -75,7 +75,7 @@
             </button>
           </div>
 
-          <div id="authUserActions" class="hidden" style="display: flex; align-items: center; gap: 8px;">
+          <div id="authUserActions" class="nav-auth-group hidden">
             <button type="button" class="btn btn-outline-white btn-sm" onclick="openProfileModal()">
               <i data-lucide="bell" width="14" height="14"></i>
               <span id="navUserName">Account</span>
@@ -112,8 +112,26 @@
           onclick="navigateTo('explore'); toggleMobileMenu(false);">Explore Issues</button>
         <button type="button" class="nav-link" data-nav="about"
           onclick="navigateTo('about'); toggleMobileMenu(false);">About Us</button>
-        <button type="button" class="nav-link" onclick="openAuthModal('login'); toggleMobileMenu(false);">Sign In /
-          Admin</button>
+
+        <div class="mobile-drawer__divider"></div>
+        <div id="mobileAuthGuest" class="mobile-drawer__auth">
+          <button type="button" class="btn btn-outline-white btn-sm"
+            onclick="openAuthModal('login'); toggleMobileMenu(false);">Sign In</button>
+          <button type="button" class="btn btn-teal btn-sm"
+            onclick="openAuthModal('register'); toggleMobileMenu(false);">Register</button>
+          <button type="button" class="btn btn-outline-white btn-sm"
+            onclick="openAuthModal('admin'); toggleMobileMenu(false);">Admin Login</button>
+        </div>
+        <div id="mobileAuthUser" class="mobile-drawer__auth hidden">
+          <button type="button" class="btn btn-outline-white btn-sm"
+            onclick="openProfileModal(); toggleMobileMenu(false);">
+            My Profile (<span id="mobileNotifBadge">0</span>)
+          </button>
+          <button type="button" id="mobileAdminBtn" class="btn btn-teal btn-sm hidden"
+            onclick="enterAdminDashboard(); toggleMobileMenu(false);">Admin Console</button>
+          <button type="button" class="btn btn-danger btn-sm"
+            onclick="logoutAccount(); toggleMobileMenu(false);">Logout</button>
+        </div>
       </div>
     </header>
 
@@ -589,16 +607,16 @@
     <section id="view-about" class="page-view hidden">
       <div class="container">
         <div class="about-banner" style="margin-bottom: 26px;">
-          <div class="about-banner__left" style="padding: 36px 32px;">
+          <div class="about-banner__left about-banner__left--lg">
             <span
               style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--teal-bright); letter-spacing: 0.06em;">Municipal
               Digital Service</span>
-            <h1 style="color: #FFFFFF; font-size: 32px;">About CivicConnect</h1>
+            <h1 class="about-banner__heading">About CivicConnect</h1>
             <p style="font-size: 15px;">A transparent, accountable and people-centric platform for a cleaner, safer and
               better city.</p>
           </div>
           <img src="https://images.unsplash.com/photo-1414694762283-acccc27bca85?auto=format&fit=crop&w=1200&q=80"
-            alt="City skyline and urban green park" class="about-banner__img" style="min-height: 260px;" loading="lazy" />
+            alt="City skyline and urban green park" class="about-banner__img about-banner__img--lg" loading="lazy" />
         </div>
 
         <div class="grid-3">
