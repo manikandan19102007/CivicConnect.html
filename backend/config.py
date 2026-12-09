@@ -1,6 +1,7 @@
 """Application configuration loaded exclusively from environment variables."""
 
 from functools import lru_cache
+import os
 from pathlib import Path
 import secrets
 from typing import List
@@ -11,6 +12,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent
 DATABASE_DIR = PROJECT_ROOT / "database"
+IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
 
 
 class Settings(BaseSettings):
@@ -39,7 +41,7 @@ class Settings(BaseSettings):
     ai_rate_limit_per_minute: int = 20
     max_upload_mb: int = 5
 
-    upload_dir: Path = BASE_DIR / "uploads"
+    upload_dir: Path = Path("/tmp/civicconnect_uploads") if IS_VERCEL else (BASE_DIR / "uploads")
 
     model_config = SettingsConfigDict(
         env_file=str(BASE_DIR / ".env"),
@@ -50,15 +52,33 @@ class Settings(BaseSettings):
     @property
     def resolved_database_url(self) -> str:
         url = (self.database_url or "").strip()
+        if IS_VERCEL or url.startswith("sqlite"):
+            for env_key in ("DATABASE_URL_POOLED", "POSTGRES_URL", "POSTGRES_PRISMA_URL", "SUPABASE_DB_URL"):
+                candidate = (os.getenv(env_key) or "").strip()
+                if candidate and (url.startswith("sqlite") or not os.getenv("DATABASE_URL")):
+                    url = candidate
+                    break
         if url.startswith("postgres://"):
             return "postgresql+psycopg2://" + url[len("postgres://"):]
         if url.startswith("postgresql://"):
             return "postgresql+psycopg2://" + url[len("postgresql://"):]
-        if url.startswith("sqlite:///./"):
-            rel_name = url[len("sqlite:///./"):]
-            DATABASE_DIR.mkdir(parents=True, exist_ok=True)
-            return f"sqlite:///{(DATABASE_DIR / rel_name).as_posix()}"
+        if url.startswith("sqlite"):
+            if IS_VERCEL:
+                return "sqlite:////tmp/civicconnect.db"
+            if url.startswith("sqlite:///./"):
+                rel_name = url[len("sqlite:///./"):]
+                DATABASE_DIR.mkdir(parents=True, exist_ok=True)
+                return f"sqlite:///{(DATABASE_DIR / rel_name).as_posix()}"
         return url
+
+    @property
+    def database_mode(self) -> str:
+        resolved = self.resolved_database_url
+        if resolved.startswith("postgresql"):
+            return "postgresql"
+        if resolved == "sqlite:////tmp/civicconnect.db":
+            return "ephemeral_tmp_sqlite"
+        return "sqlite"
 
     @property
     def cors_origin_list(self) -> List[str]:
@@ -69,6 +89,7 @@ class Settings(BaseSettings):
 @lru_cache()
 def get_settings() -> Settings:
     settings = Settings()
-    DATABASE_DIR.mkdir(parents=True, exist_ok=True)
+    if not IS_VERCEL:
+        DATABASE_DIR.mkdir(parents=True, exist_ok=True)
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
     return settings

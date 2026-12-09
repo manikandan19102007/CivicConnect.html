@@ -1,12 +1,14 @@
 """Complaint management, Pillow image validation, status history, and notifications."""
 
 from io import BytesIO
+import os
 from pathlib import Path
 import random
 from typing import Optional
 import uuid
 
 from fastapi import HTTPException, UploadFile, status
+import httpx
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy.orm import Session
 
@@ -73,9 +75,31 @@ async def validate_and_save_image(upload: UploadFile) -> str:
             img.thumbnail((1600, 1600))
             ext = ALLOWED_IMAGE_FORMATS[fmt]
             filename = f"{uuid.uuid4().hex}.{ext}"
-            dest = Path(settings.upload_dir) / filename
-            img.save(dest, format=fmt, quality=85, optimize=True)
-            return f"/uploads/{filename}"
+            out_buf = BytesIO()
+            img.save(out_buf, format=fmt, quality=85, optimize=True)
+            clean_bytes = out_buf.getvalue()
+
+        blob_token = (os.getenv("BLOB_READ_WRITE_TOKEN") or "").strip()
+        if blob_token:
+            mime_map = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                resp = await client.put(
+                    f"https://blob.vercel-storage.com/complaints/{filename}",
+                    content=clean_bytes,
+                    headers={
+                        "Authorization": f"Bearer {blob_token}",
+                        "x-api-version": "7",
+                        "Content-Type": mime_map.get(ext, "application/octet-stream"),
+                    },
+                )
+            if resp.status_code in (200, 201):
+                url = resp.json().get("url")
+                if url:
+                    return url
+
+        dest = Path(settings.upload_dir) / filename
+        dest.write_bytes(clean_bytes)
+        return f"/uploads/{filename}"
     except HTTPException:
         raise
     except (UnidentifiedImageError, Exception):

@@ -185,14 +185,25 @@ def seed_initial_data(db: Session) -> None:
     db.commit()
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+_db_initialized = False
+
+
+def ensure_db_ready() -> None:
+    global _db_initialized
+    if _db_initialized:
+        return
     init_database()
     db = SessionLocal()
     try:
         seed_initial_data(db)
     finally:
         db.close()
+    _db_initialized = True
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    ensure_db_ready()
     yield
 
 
@@ -211,6 +222,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def _lazy_init_middleware(request, call_next):
+    if not _db_initialized and request.url.path.startswith("/api"):
+        ensure_db_ready()
+    return await call_next(request)
+
 
 settings.upload_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=str(settings.upload_dir)), name="uploads")
@@ -233,6 +251,7 @@ app.include_router(jarvis.router)
 def health_check():
     from sqlalchemy import text
 
+    ensure_db_ready()
     db = SessionLocal()
     try:
         db.execute(text("SELECT 1"))
@@ -241,7 +260,20 @@ def health_check():
         db_status = "error"
     finally:
         db.close()
-    return {"status": "ok", "service": "CivicConnect FastAPI Backend", "database": db_status}
+    return {
+        "status": "ok",
+        "service": "CivicConnect FastAPI Backend",
+        "database": db_status,
+        "database_mode": settings.database_mode,
+    }
+
+
+@app.get("/CivicConnect.html", include_in_schema=False)
+def serve_standalone_frontend():
+    standalone = FRONTEND_DIR / "CivicConnect.html"
+    if standalone.exists():
+        return FileResponse(str(standalone))
+    return serve_frontend()
 
 
 @app.get("/", include_in_schema=False)
