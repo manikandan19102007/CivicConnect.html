@@ -7,7 +7,7 @@ import uuid
 
 from sqlalchemy.orm import Session
 
-from backend.models import AuditLog, SiteConfig, SiteVersion
+from database.models import AuditLog, SiteConfig, SiteVersion
 
 
 DEFAULT_SITE_CONFIG: Dict[str, Any] = {

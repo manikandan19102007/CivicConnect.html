@@ -9,7 +9,6 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.config import get_settings
-from backend.models import AIConversation, AuditLog, Complaint, User
 from backend.services.complaint_service import update_complaint_status_record
 from backend.services.website_control import (
     add_complaint_category,
@@ -20,6 +19,7 @@ from backend.services.website_control import (
     update_homepage_content,
     update_theme,
 )
+from database.models import AIConversation, AuditLog, Complaint, User
 
 
 settings = get_settings()

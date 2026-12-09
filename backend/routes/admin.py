@@ -7,11 +7,11 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.auth import require_admin, write_audit_log
-from backend.database import get_db
-from backend.models import AuditLog, Complaint, Department, SiteVersion, User
 from backend.schemas import AuditLogOut, ComplaintAdminOut, ComplaintStatusUpdate, UserPublicOut
 from backend.services.complaint_service import update_complaint_status_record
 from backend.services.website_control import rollback_site_version
+from database.database import get_db
+from database.models import AuditLog, Complaint, Department, SiteVersion, User
 
 
 router = APIRouter(prefix="/api/admin", tags=["Administration"])

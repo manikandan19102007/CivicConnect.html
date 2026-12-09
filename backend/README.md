@@ -2,9 +2,9 @@
 
 ## Architecture Overview
 
-- **Frontend:** `index.html` (preserved CivicConnect UI/UX extended with JWT Auth, Profile/Notifications, AI Intake Assistant, Admin Analytics Charts, and the JARVIS AI Assistant widget).
-- **Backend:** FastAPI (`backend/main.py`) + SQLAlchemy 2.0 (`backend/models.py`) + SQLite (local) / PostgreSQL (production).
-- **Security:** PBKDF2-HMAC-SHA256 salted password hashing, HS256 JWT tokens, Role-Based Access Control (`citizen` vs `admin`), Pillow image validation/EXIF stripping, AI endpoint rate limiting, and Admin Audit Logs.
+- **Frontend:** `frontend/index.html` (modular CivicConnect UI/UX extended with JWT Auth, Profile/Notifications, AI Intake Assistant, Admin Analytics Charts, and the JARVIS AI Assistant widget).
+- **Backend:** FastAPI (`backend/main.py`) with routes, schemas, RBAC auth, Pillow image validation/EXIF stripping, AI endpoint rate limiting, and Admin Audit Logs.
+- **Database:** SQLAlchemy 2.0 ORM & engine (`database/database.py`, `database/models.py`) + SQLite (`database/civicconnect.db`) / PostgreSQL (production).
 - **JARVIS AI Control:** Real tool-calling architecture (`backend/services/jarvis_service.py` + `website_control.py`) with preview/confirmation, automatic `SiteVersion` backups, and rollback support.
 
 ---

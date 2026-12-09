@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.auth import get_current_user
-from backend.database import get_db
-from backend.models import Notification, User
 from backend.schemas import NotificationOut
+from database.database import get_db
+from database.models import Notification, User
 
 
 router = APIRouter(prefix="/api/notifications", tags=["Notifications"])

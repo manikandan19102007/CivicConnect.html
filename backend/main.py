@@ -16,11 +16,11 @@ from sqlalchemy.orm import Session
 
 from backend.auth import hash_password
 from backend.config import get_settings
-from backend.database import Base, SessionLocal, engine
-from backend.models import Administrator, Complaint, ComplaintHistory, Department, User
 from backend.routes import admin, complaints, jarvis, notifications, users
 from backend.services.complaint_service import DEFAULT_CATEGORY_PHOTOS
 from backend.services.website_control import get_or_init_site_config
+from database.database import SessionLocal, init_database
+from database.models import Administrator, Complaint, ComplaintHistory, Department, User
 
 
 settings = get_settings()
@@ -187,7 +187,7 @@ def seed_initial_data(db: Session) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    init_database()
     db = SessionLocal()
     try:
         seed_initial_data(db)

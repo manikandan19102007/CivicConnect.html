@@ -11,7 +11,7 @@ from PIL import Image, UnidentifiedImageError
 from sqlalchemy.orm import Session
 
 from backend.config import get_settings
-from backend.models import Complaint, ComplaintHistory, Department, Notification, User
+from database.models import Complaint, ComplaintHistory, Department, Notification, User
 
 
 settings = get_settings()

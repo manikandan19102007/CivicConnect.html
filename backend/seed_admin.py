@@ -10,12 +10,12 @@ if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
 from backend.auth import hash_password
-from backend.database import Base, SessionLocal, engine
-from backend.models import Administrator, User
+from database.database import SessionLocal, init_database
+from database.models import Administrator, User
 
 
 def main() -> None:
-    Base.metadata.create_all(bind=engine)
+    init_database()
     email = (os.getenv("ADMIN_BOOTSTRAP_EMAIL") or input("Admin Email [admin@civicconnect.gov.local]: ").strip() or "admin@civicconnect.gov.local").lower()
     full_name = input("Admin Full Name [Municipal Administrator]: ").strip() or "Municipal Administrator"
     mobile = input("Admin Mobile [9000000000]: ").strip() or "9000000000"

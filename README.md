@@ -6,8 +6,9 @@ A full-stack, responsive municipal civic complaint platform powered by **Python 
 
 ```text
 CivicConnect/
-├── frontend/
+├── frontend/                   # All HTML, CSS, JavaScript, and static assets
 │   ├── index.html
+│   ├── CivicConnect.html       # Standalone single-file version
 │   ├── css/
 │   │   ├── style.css
 │   │   ├── admin.css
@@ -25,24 +26,31 @@ CivicConnect/
 │   │   └── fonts/
 │   └── README.md
 │
-├── backend/
+├── backend/                    # Python FastAPI REST API, Auth, AI & Routes
 │   ├── main.py
 │   ├── config.py
-│   ├── database.py
-│   ├── models.py
-│   ├── schemas.py
 │   ├── auth.py
+│   ├── schemas.py
 │   ├── seed_admin.py
 │   ├── routes/
 │   ├── services/
 │   ├── tests/
 │   ├── uploads/
-│   ├── civicconnect.db
 │   ├── requirements.txt
 │   ├── .env
 │   ├── .env.example
 │   └── README.md
 │
+├── database/                   # SQLAlchemy Engine, ORM Models, Schema & SQLite Storage
+│   ├── __init__.py
+│   ├── database.py
+│   ├── models.py
+│   ├── init_db.py
+│   ├── schema.sql
+│   ├── civicconnect.db
+│   └── README.md
+│
+├── index.html                  # GitHub Pages root redirect -> ./frontend/
 ├── .gitignore
 └── README.md
 ```

@@ -32,3 +32,10 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def init_database() -> None:
+    """Ensure all ORM models are registered and create missing database tables."""
+    import database.models  # noqa: F401
+
+    Base.metadata.create_all(bind=engine)

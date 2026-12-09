@@ -9,12 +9,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = BASE_DIR.parent
+DATABASE_DIR = PROJECT_ROOT / "database"
 
 
 class Settings(BaseSettings):
     app_name: str = "CivicConnect API"
     environment: str = "development"
-    database_url: str = f"sqlite:///{(BASE_DIR / 'civicconnect.db').as_posix()}"
+    database_url: str = f"sqlite:///{(DATABASE_DIR / 'civicconnect.db').as_posix()}"
 
     secret_key: str = secrets.token_urlsafe(32)
     jwt_algorithm: str = "HS256"
@@ -48,7 +50,8 @@ class Settings(BaseSettings):
     def resolved_database_url(self) -> str:
         if self.database_url.startswith("sqlite:///./"):
             rel_name = self.database_url[len("sqlite:///./"):]
-            return f"sqlite:///{(BASE_DIR / rel_name).as_posix()}"
+            DATABASE_DIR.mkdir(parents=True, exist_ok=True)
+            return f"sqlite:///{(DATABASE_DIR / rel_name).as_posix()}"
         return self.database_url
 
     @property
@@ -60,5 +63,6 @@ class Settings(BaseSettings):
 @lru_cache()
 def get_settings() -> Settings:
     settings = Settings()
+    DATABASE_DIR.mkdir(parents=True, exist_ok=True)
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
     return settings

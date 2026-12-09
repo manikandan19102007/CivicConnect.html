@@ -6,11 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from backend.auth import enforce_ai_rate_limit, get_optional_user, require_admin, write_audit_log
-from backend.database import get_db
-from backend.models import AIConversation, User
 from backend.schemas import JarvisChatRequest, JarvisConfirmRequest
 from backend.services.jarvis_service import execute_confirmed_tool, process_jarvis_message
 from backend.services.website_control import get_or_init_site_config
+from database.database import get_db
+from database.models import AIConversation, User
 
 
 router = APIRouter(tags=["JARVIS & Site Configuration"])

@@ -8,8 +8,8 @@ import httpx
 from sqlalchemy.orm import Session
 
 from backend.config import get_settings
-from backend.models import Complaint
 from backend.services.complaint_service import CATEGORY_TO_DEPARTMENT
+from database.models import Complaint
 
 
 settings = get_settings()

@@ -11,8 +11,6 @@ from backend.auth import (
     verify_password,
     write_audit_log,
 )
-from backend.database import get_db
-from backend.models import User
 from backend.schemas import (
     PasswordChangeRequest,
     TokenResponse,
@@ -21,6 +19,8 @@ from backend.schemas import (
     UserPublicOut,
     UserRegister,
 )
+from database.database import get_db
+from database.models import User
 
 
 router = APIRouter(prefix="/api", tags=["Users & Authentication"])

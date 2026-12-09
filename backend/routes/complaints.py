@@ -7,9 +7,9 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.auth import enforce_ai_rate_limit, get_current_user, get_optional_user
-from backend.database import get_db
-from backend.models import Complaint, User
 from backend.schemas import AIAssistRequest, AIAssistResponse, ComplaintPublicOut
+from database.database import get_db
+from database.models import Complaint, User
 from backend.services.ai_service import (
     assist_complaint,
     detect_category_heuristic,

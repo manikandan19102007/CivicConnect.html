@@ -14,8 +14,8 @@ import jwt
 from sqlalchemy.orm import Session
 
 from backend.config import get_settings
-from backend.database import get_db
-from backend.models import AuditLog, User
+from database.database import get_db
+from database.models import AuditLog, User
 
 
 settings = get_settings()
