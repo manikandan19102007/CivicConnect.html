@@ -22,7 +22,8 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 720
 
-    cors_origins: str = "http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:5500,null"
+    cors_origins: str = "http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:5500,https://manikandan19102007.github.io,null"
+    cors_origin_regex: str = r"https://.*\.(github\.io|vercel\.app|netlify\.app|onrender\.com|up\.railway\.app)"
 
     # Optional admin bootstrap from environment variables (never hardcoded password)
     admin_bootstrap_name: str = "Municipal Administrator"
@@ -48,11 +49,16 @@ class Settings(BaseSettings):
 
     @property
     def resolved_database_url(self) -> str:
-        if self.database_url.startswith("sqlite:///./"):
-            rel_name = self.database_url[len("sqlite:///./"):]
+        url = (self.database_url or "").strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg2://" + url[len("postgres://"):]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg2://" + url[len("postgresql://"):]
+        if url.startswith("sqlite:///./"):
+            rel_name = url[len("sqlite:///./"):]
             DATABASE_DIR.mkdir(parents=True, exist_ok=True)
             return f"sqlite:///{(DATABASE_DIR / rel_name).as_posix()}"
-        return self.database_url
+        return url
 
     @property
     def cors_origin_list(self) -> List[str]:

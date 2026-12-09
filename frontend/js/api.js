@@ -1,11 +1,12 @@
 /* ==========================================================================
    API CLIENT, SHARED STATE & UI HELPERS
    ========================================================================== */
+const PRODUCTION_API_URL = '';
 const _urlParams = new URLSearchParams(window.location.search);
 if (_urlParams.get('api')) {
   localStorage.setItem('civicconnect_api_base', _urlParams.get('api').replace(/\/+$/, ''));
 }
-const _savedApi = localStorage.getItem('civicconnect_api_base') || '';
+const _savedApi = localStorage.getItem('civicconnect_api_base') || PRODUCTION_API_URL;
 const IS_STATIC_HOST = window.location.hostname.endsWith('github.io') && !_savedApi;
 
 const API_BASE = _savedApi

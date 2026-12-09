@@ -206,6 +206,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -230,7 +231,17 @@ app.include_router(jarvis.router)
 
 @app.get("/api/health", tags=["System"])
 def health_check():
-    return {"status": "ok", "service": "CivicConnect FastAPI Backend"}
+    from sqlalchemy import text
+
+    db = SessionLocal()
+    try:
+        db.execute(text("SELECT 1"))
+        db_status = "connected"
+    except Exception:
+        db_status = "error"
+    finally:
+        db.close()
+    return {"status": "ok", "service": "CivicConnect FastAPI Backend", "database": db_status}
 
 
 @app.get("/", include_in_schema=False)
