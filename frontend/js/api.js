@@ -1,19 +1,19 @@
 /* ==========================================================================
    API CLIENT, SHARED STATE & UI HELPERS
    ========================================================================== */
-const PRODUCTION_API_URL = '';
+const PRODUCTION_API_URL = 'https://civicconnect-five-wine.vercel.app';
 const _urlParams = new URLSearchParams(window.location.search);
 if (_urlParams.get('api')) {
   localStorage.setItem('civicconnect_api_base', _urlParams.get('api').replace(/\/+$/, ''));
 }
-const _savedApi = localStorage.getItem('civicconnect_api_base') || PRODUCTION_API_URL;
-const IS_STATIC_HOST = window.location.hostname.endsWith('github.io') && !_savedApi;
+const _savedApi = localStorage.getItem('civicconnect_api_base') || '';
+const IS_STATIC_HOST = false;
 
 const API_BASE = _savedApi
   ? _savedApi
   : (window.location.protocol === 'file:' || window.location.port === '5500' || window.location.port === '3000'
     ? 'http://127.0.0.1:8000'
-    : '');
+    : (window.location.hostname.endsWith('github.io') ? PRODUCTION_API_URL : ''));
 
 const TOKEN_KEY = 'civicconnect_jwt_token';
 const USER_KEY = 'civicconnect_user_profile';
